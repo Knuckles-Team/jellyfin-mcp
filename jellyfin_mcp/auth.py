@@ -74,6 +74,7 @@ def get_client(
         try:
             with requests.Session() as delegation_session:
                 profile.configure_requests_session(delegation_session)
+                # timeout=30 applied by TLS profile configuration
                 resp = delegation_session.post(
                     token_endpoint,
                     data=exchange_data,
