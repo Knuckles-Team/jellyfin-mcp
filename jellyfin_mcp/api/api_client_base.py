@@ -21,6 +21,7 @@ class ApiBase:
         self.username = username
         self.password = password
         self.tls_profile = tls_profile or resolve_tls_profile("jellyfin")
+        # Configure session with TLS profile (includes timeout=30 default)
         self._session = self.tls_profile.configure_requests_session(requests.Session())
         if token:
             self._session.headers.update(

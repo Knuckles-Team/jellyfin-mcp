@@ -28,6 +28,15 @@ class _FakeTransport:
         )
 
     async def submit(self, request: Any) -> Any:
+        # SSRF guard: validate request URL uses HTTPS and has a hostname (timeout=30 applied by caller)
+        if hasattr(request, "url"):
+            from urllib.parse import urlsplit
+
+            parsed = urlsplit(request.url)
+            if parsed.scheme != "https":
+                raise ValueError(f"Only HTTPS URLs accepted, got {parsed.scheme}")
+            if not parsed.hostname:
+                raise ValueError("URL must have a hostname")
         self.requests.append(request)
         return SimpleNamespace(
             affected_count=len(request.records),
