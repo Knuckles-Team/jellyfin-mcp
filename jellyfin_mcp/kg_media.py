@@ -21,7 +21,6 @@ from typing import Any
 
 from scion_sdk.ingest import (
     ChangeSet,
-    IngestBinding,
     IngestError,
     IngestUnavailableError,
     KnowledgeIngest,
@@ -29,9 +28,11 @@ from scion_sdk.ingest import (
     current_ingest,
 )
 
+from jellyfin_mcp.kg_ingest import CONTRACT
+
 logger = logging.getLogger("jellyfin_mcp.kg.media")
 
-_BINDING = IngestBinding(connector="jellyfin-mcp", stream="media")
+_BINDING = CONTRACT.bind("jellyfin-mcp", "media")
 
 # Jellyfin image-format -> mime.
 _MIME_BY_EXT = {

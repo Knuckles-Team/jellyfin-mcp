@@ -12,8 +12,9 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from scion_sdk.ingest import KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, KnowledgeIngest
 
+from jellyfin_mcp.kg_ingest import CONTRACT
 from jellyfin_mcp.kg_media import ingest_image_bytes
 
 
@@ -21,6 +22,9 @@ class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[Any] = []
         self.stored: list[bytes] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, _connector: str, _stream: str) -> Any:
         return SimpleNamespace(
