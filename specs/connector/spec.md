@@ -1,5 +1,7 @@
 # CONN-JELLYFIN-MCP — Jellyfin server authentication
 
+Part: conn.media.jellyfin-mcp — jellyfin-mcp
+
 Owner: jellyfin-mcp. Cross-repo IDs: none.
 
 ## Purpose and user stories
