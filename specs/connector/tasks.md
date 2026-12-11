@@ -9,3 +9,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T003 [US1] CONN-JELLYFIN-MCP-R003 One typed tool per operation; condensed action tools removed.
 - [x] T004 [US1] CONN-JELLYFIN-MCP-R004 Item read works without a user.
 - [x] T005 [US1] CONN-JELLYFIN-MCP-R005 The whole surface is declared.
+- [x] T006 [US1] CONN-JELLYFIN-MCP-R006 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
