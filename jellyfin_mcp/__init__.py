@@ -12,9 +12,7 @@ from jellyfin_mcp.auth import get_client
 #: Operations the SDK refuses to serve unless they declare the owner-approval
 #: flag (SCION-SCM-R003.3): every non-read method whose name holds the
 #: ``merge`` token.
-OWNER_APPROVAL_OPERATIONS: tuple[str, ...] = (
-    "merge_versions",
-)
+OWNER_APPROVAL_OPERATIONS: tuple[str, ...] = ("merge_versions",)
 
 connector = Connector(
     verbose_targets=(
