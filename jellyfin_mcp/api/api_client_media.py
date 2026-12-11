@@ -225,7 +225,7 @@ class MediaClient(ApiBase):
         """Gets an audio stream."""
         endpoint = "/Audio/{itemId}/stream"
         endpoint = endpoint.replace("{itemId}", str(item_id))
-        params: dict[str, Any] = {}  # type: ignore
+        params: dict[str, Any] = {}
         _put_if_not_none(params, "container", container)
         _put_if_not_none(params, "static", static)
         _put_if_not_none(params, "params", stream_params)
