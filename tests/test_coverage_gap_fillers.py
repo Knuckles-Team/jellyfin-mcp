@@ -160,6 +160,7 @@ def test_auth_credentials_invalid():
 # --- Tests for jellyfin_mcp/mcp_server.py ---
 
 
+@pytest.mark.spec("CONN-JELLYFIN-MCP-R003")
 def test_no_action_routed_or_json_passthrough_tools():
     """Every served tool is one typed operation: no action= router, no params_json.
 
@@ -266,6 +267,7 @@ def test_api_client_error_coverage():
         assert res == "plain text"
 
 
+@pytest.mark.spec("CONN-JELLYFIN-MCP-R004")
 def test_get_item_without_user_reads_through_the_ids_filter():
     """``get_item`` without a user id must not call the route the server rejects.
 
