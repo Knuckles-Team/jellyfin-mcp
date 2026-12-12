@@ -8,3 +8,14 @@ Governing spec: [spec.md](spec.md).
 
 ## Rows awaiting bound tests
 - `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R002`: planned proof `tests/test_ontology_namespace.py::test_no_duplicate_class_iri_with_core`. Expected: Loading the media ontology with core yields no class IRI declared twice, and Book authors use mv:contributor to :Person.. Refusal: Re-adding a :Author class in the shared namespace makes the duplicate-IRI check fail.. Also `tests/test_ontology_one_schema.py::test_pack_declares_no_core_owned_term`.
+
+## Row test entries
+
+- `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1`: `tests/test_runtime_coverage.py::test_jellyfin_universe_is_covered` (planned; the verification change adds the test): every operation of the pinned universe fixture maps to exactly one served tool, and the test fails while listing any uncovered operation.
+
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1` | n/a: the test validates the pinned universe fixture before it maps anything | n/a: the test input is the pinned universe fixture; a missing fixture refuses the verification before any claim is made | n/a: the verification is a single test pass over a static registry; no runtime state | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1` (a partially mapped surface fails the test; coverage is all-or-nothing) | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1` (the mapping is deterministic: same fixture and registry, same result) | n/a: no runtime limit; the fixture is bounded by the pinned universe | n/a: the tool surface is the boundary; the verification reads the registry, not the server | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1` (a new upstream version re-extracts the fixture and re-proves the row) |

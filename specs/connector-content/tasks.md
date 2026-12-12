@@ -6,3 +6,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 
 - [x] T001 [US1] CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R002 Stop declaring :Author in the shared namespace.
 - [x] T002 [US1] CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R001 Default content.
+- [ ] T003 [US1] CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R003.1 Add the runtime coverage verification: `tests/test_runtime_coverage.py` loads the pinned Jellyfin API universe fixture and the served tool registry and asserts that every universe operation maps to exactly one served tool; bound test `tests/test_runtime_coverage.py::test_jellyfin_universe_is_covered` (planned).
