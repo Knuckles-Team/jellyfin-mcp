@@ -11,17 +11,9 @@ SOURCES = (
     source_meta(
         tool="jellyfin_get_items",
         source_id="jellyfin-library",
-        record_type="MediaItem",
+        record_type="media",
         id_field="Id",
         cursor_field="DateCreated",
-        edges=[
-            {
-                "relationship": "hasLinkKey",
-                "target_field": "MediaLinkKey",
-                "contract": "media-library-link",
-                "role": "peer",
-            },
-        ],
         preset={
             "doc_type": "media",
         },
