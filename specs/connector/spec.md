@@ -62,3 +62,40 @@ An agent must call the Jellyfin server API through this connector. The server mu
 | FR-001 | `CONN-JELLYFIN-MCP-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-JELLYFIN-MCP-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-JELLYFIN-MCP-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The media item classes join with the classes other fleet connectors serve through the shared media key of the media-library-link contract. Each competency question joins this connector's classes with the classes served by at least two other fleet connectors.
+
+### CQ-1 Which library items were also fetched by a download or captured by a recording?
+
+- Join keys: the media key: the SHA-256 of the kind, the folded title and the year
+- OWL: MediaItem hasLinkKey LinkKey; hasLinkKey is a sub-property of core:sameMediaItem
+- SHACL: every item with a type, a title and a four-digit year has exactly one media key
+- UQL: SELECT ?a ?b WHERE { ?a a core:MediaItem ; core:sameMediaItem ?b . ?b a core:MediaItem }
+
+The join properties the ontology declares for this question:
+
+- `:hasLinkKey` joins `:MediaItem` onto the key class `:LinkKey`, a subclass of the declared core class `core:Concept`.
+
+### CQ-2 Which books in the library also exist in an audiobook library or a file store?
+
+- Join keys: the media key of the book kind, the folded title and the year
+- OWL: MediaItem hasLinkKey LinkKey; two items on the same key are core:sameMediaItem
+- SHACL: a book item names its title and its year before it takes a key
+- UQL: SELECT ?book ?other WHERE { ?book a core:MediaItem ; core:sameMediaItem ?other . ?other a core:Book }
+
+The join properties the ontology declares for this question:
+
+- `:hasLinkKey` joins `:MediaItem` onto the key class `:LinkKey`, a subclass of the declared core class `core:Concept`.
+
+### CQ-3 Which photo or video libraries hold the same work the media library serves?
+
+- Join keys: the media key shared by every connector that serves the item
+- OWL: MediaItem hasLinkKey LinkKey; the derived core:sameMediaItem is symmetric
+- SHACL: a refused key leaves the item and its other edges in the batch
+- UQL: SELECT ?m ?x WHERE { ?m a core:MediaItem ; core:sameMediaItem ?x . FILTER(?m != ?x) }
+
+The join properties the ontology declares for this question:
+
+- `:hasLinkKey` joins `:MediaItem` onto the key class `:LinkKey`, a subclass of the declared core class `core:Concept`.
