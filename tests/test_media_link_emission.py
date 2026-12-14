@@ -134,8 +134,30 @@ def test_an_unusable_key_is_refused_for_that_edge_only() -> None:
     assert report.link_refusal_samples[0].code == "LINK_KEY_INVALID"
     (changes,) = ingest.changes
     assert {r.source.id for r in changes.relationships} == {"a1"}
-    assert {e.id for e in changes.entities if e.node_type == "MediaItem"} == {
+    assert {e.id for e in changes.entities if e.node_type == "media"} == {
         "a1",
         "b2",
         "c3",
     }
+
+
+def test_the_served_resource_carries_the_contract_edge() -> None:
+    import json
+
+    from fastmcp import Client
+    from scion_sdk.connector import build_server
+
+    _, mcp = build_server("jellyfin_mcp", command_args=[])
+
+    async def read() -> Any:
+        async with Client(mcp) as client:
+            return json.loads((await client.read_resource("connector://resources"))[0].text)
+
+    served = asyncio.run(read())
+    source = next(s for s in served["sources"] if s["source_id"] == "jellyfin-library")
+    (edge,) = source["edges"]
+    assert (edge["contract"], edge["role"], edge["relationship"]) == (
+        CONTRACT_NAME,
+        "peer",
+        "hasLinkKey",
+    )

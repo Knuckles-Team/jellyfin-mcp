@@ -11,7 +11,7 @@ SOURCES = (
     source_meta(
         tool="jellyfin_get_items",
         source_id="jellyfin-library",
-        record_type="MediaItem",
+        record_type="media",
         id_field="Id",
         cursor_field="DateCreated",
         edges=[

@@ -20,7 +20,7 @@ Run `pytest -q tests/test_auth_header.py`. The served proof is the fleet accepta
 
 ## Row test entries
 
-- `CONN-JELLYFIN-MCP-R006`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.0, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
+- `CONN-JELLYFIN-MCP-R006`: `tests/test_scion_0_17.py::test_the_scion_sdk_0_17_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.17.1,<0.18, reads uv.lock for a resolved 0.17.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.
 - `CONN-JELLYFIN-MCP-R007`: `tests/test_media_link_emission.py::test_an_item_carries_the_key_the_contract_mints` — syncs recorded items through the SDK source sync and asserts the edge, the shared key node, the case and punctuation folding, and the per-edge refusal of an unusable year.
 
 ## Failure modes
