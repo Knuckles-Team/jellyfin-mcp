@@ -53,3 +53,28 @@ The `jellyfin-mcp` server serves its packaged skills, prompts and ontology to an
 |---|---|---|---|---|
 | FR-001 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The jellyfin-mcp connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served asset occurrence records reference a memory through the attachedToMessage link?
+
+- Join keys: the served asset occurrence identity and the memory it references through attachedToMessage.
+- OWL: core:AssetOccurrence :attachedToMessage core:Memory.
+- SHACL: every served asset occurrence that follows attachedToMessage resolves to a declared core:Memory.
+- UQL: SELECT ?d ?c WHERE { ?d a core:AssetOccurrence ; jellyfin:attachedToMessage ?c . ?c a core:Memory }.
+
+### CQ-2 Which served media item records reference a media collection through the belongsToCollection link?
+
+- Join keys: the served media item identity and the media collection it references through belongsToCollection.
+- OWL: core:MediaItem :belongsToCollection core:MediaCollection.
+- SHACL: every served media item that follows belongsToCollection resolves to a declared core:MediaCollection.
+- UQL: SELECT ?d ?c WHERE { ?d a core:MediaItem ; jellyfin:belongsToCollection ?c . ?c a core:MediaCollection }.
+
+### CQ-3 Which served asset occurrence records reference a system through the downloadedVia link?
+
+- Join keys: the served asset occurrence identity and the system it references through downloadedVia.
+- OWL: core:AssetOccurrence :downloadedVia core:System.
+- SHACL: every served asset occurrence that follows downloadedVia resolves to a declared core:System.
+- UQL: SELECT ?d ?c WHERE { ?d a core:AssetOccurrence ; jellyfin:downloadedVia ?c . ?c a core:System }.
