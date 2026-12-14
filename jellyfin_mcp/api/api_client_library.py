@@ -2,6 +2,7 @@
 from typing import Any
 
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.media_link import with_media_link_keys
 
 
 def _put_if_not_none(params: dict[str, Any], key: str, value: Any) -> None:
@@ -935,7 +936,7 @@ class LibraryClient(ApiBase):
         _put_if_not_none(params, "genreIds", genre_ids)
         _put_if_not_none(params, "enableTotalRecordCount", enable_total_record_count)
         _put_if_not_none(params, "enableImages", enable_images)
-        return self.request("GET", endpoint, params=params)
+        return with_media_link_keys(self.request("GET", endpoint, params=params))
 
     def delete_items(self, ids: list[Any] | None = None) -> Any:
         """Deletes items from the library and filesystem."""
