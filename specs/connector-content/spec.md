@@ -78,3 +78,5 @@ The jellyfin-mcp connector's served record classes join with the classes other f
 - OWL: core:AssetOccurrence :downloadedVia core:System.
 - SHACL: every served asset occurrence that follows downloadedVia resolves to a declared core:System.
 - UQL: SELECT ?d ?c WHERE { ?d a core:AssetOccurrence ; jellyfin:downloadedVia ?c . ?c a core:System }.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R006; it resolves against pipelines' main when its hosting PR merges).
