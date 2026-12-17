@@ -5,6 +5,11 @@ Governing spec: [spec.md](spec.md).
 | Test ID | Requirement | Proving test | Expected observation |
 |---|---|---|---|
 | T-001 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py` | The listings include the packaged skills, ontology and prompts. |
+| T-002 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `jellyfin-live-tv-manager` has exactly one row and the row names only tools the prompt holds. |
+| T-003 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `jellyfin-media-librarian` has exactly one row and the row names only tools the prompt holds. |
+| T-004 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `jellyfin-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `jellyfin-playback-coordinator` has exactly one row and the row names only tools the prompt holds. |
+| T-006 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `jellyfin-server-administrator` has exactly one row and the row names only tools the prompt holds. |
 
 ## Rows awaiting bound tests
 - `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R002`: planned proof `tests/test_ontology_namespace.py::test_no_duplicate_class_iri_with_core`. Expected: Loading the media ontology with core yields no class IRI declared twice, and Book authors use mv:contributor to :Person.. Refusal: Re-adding a :Author class in the shared namespace makes the duplicate-IRI check fail.. Also `tests/test_ontology_one_schema.py::test_pack_declares_no_core_owned_term`.
