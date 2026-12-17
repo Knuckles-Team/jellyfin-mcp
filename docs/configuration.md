@@ -20,6 +20,46 @@ skill whose certification or tool-schema fingerprint does not match the
 installed package. Use the compact/intent-oriented tool surface for delegated
 agents; expose verbose per-operation tools only for compatibility or debugging.
 
+## Authentication modes
+
+The connector signs in to Jellyfin in one of three ways, tried in this order:
+
+1. **OIDC token delegation (RFC 8693).** With `ENABLE_DELEGATION=true`, the token of
+   the calling MCP client is exchanged at `OIDC_TOKEN_ENDPOINT` for a Jellyfin access
+   token, using `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`, the requested
+   `JELLYFIN_AUDIENCE` and `DELEGATED_SCOPES` (default `api`). The calls then run as
+   the caller. If any of the endpoint, client id or client secret is missing, the
+   request fails with a configuration error rather than falling back. When the call
+   carries no client token, delegation does not apply and the next mode is used.
+2. **API key.** `JELLYFIN_API_KEY`.
+3. **Username and password.** `JELLYFIN_USERNAME` and `JELLYFIN_PASSWORD`.
+
+`JELLYFIN_URL` is always required. Rejected credentials surface as an authentication
+error that asks you to check the configured credential and endpoint references; the
+secret values are never logged. The full variable list with defaults is in
+[Deployment](deployment.md#configuration-environment).
+
+## Tool visibility
+
+Limit the tools a client sees to keep the model context small. The server policy
+comes from the command line or the environment:
+
+- `--tools` / `--toolsets` and `--disabled-tools` / `--disabled-toolsets` on startup,
+  or `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS`.
+- `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS` to select by tag.
+
+On HTTP transports a client may narrow that policy, never widen it, with query
+parameters (`?tools=tool1,tool2`, `?tags=tag1`) or the headers
+`x-mcp-enabled-tools`, `x-mcp-disabled-tools`, `x-mcp-enabled-tags` and
+`x-mcp-disabled-tags`. A malformed filter exposes nothing. These settings are
+implemented by the shared Scion SDK.
+
+## Tool authorization with Eunomia
+
+`EUNOMIA_TYPE` selects policy-driven tool authorization: `none` (default),
+`embedded` (policies read from `EUNOMIA_POLICY_FILE`, default `mcp_policies.json`)
+or `remote` (policies served from `EUNOMIA_REMOTE_URL`).
+
 ## Runtime values and secrets
 
 - Supply service endpoints, tenant identifiers, credentials, and model keys
