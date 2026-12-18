@@ -136,6 +136,7 @@
       "jellyfin_ingest_library",
       "jellyfin_ingest_posters",
       "jellyfin_mark_favorite_item",
+      "jellyfin_match_songs",
       "jellyfin_move_item",
       "jellyfin_post_added_movies",
       "jellyfin_post_added_series",

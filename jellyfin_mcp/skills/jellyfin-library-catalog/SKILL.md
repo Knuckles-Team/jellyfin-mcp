@@ -45,7 +45,7 @@ parameters named after the Jellyfin query/body fields.
 
 | Tools |
 |-------|
-| `jellyfin_get_items`, `jellyfin_get_item`, `jellyfin_get_resume_items`, `jellyfin_create_collection`, `jellyfin_add_to_collection`, `jellyfin_remove_from_collection`, `jellyfin_get_user_views`, `jellyfin_get_search_hints`, `jellyfin_get_latest_media`, `jellyfin_get_genres`, `jellyfin_get_studios`, `jellyfin_get_persons` |
+| `jellyfin_get_items`, `jellyfin_get_item`, `jellyfin_get_resume_items`, `jellyfin_create_collection`, `jellyfin_add_to_collection`, `jellyfin_remove_from_collection`, `jellyfin_get_user_views`, `jellyfin_get_search_hints`, `jellyfin_match_songs`, `jellyfin_get_latest_media`, `jellyfin_get_genres`, `jellyfin_get_studios`, `jellyfin_get_persons` |
 
 ### Key parameters
 - `include_item_types` — e.g. `["Movie","Series","Audio","Book"]`.

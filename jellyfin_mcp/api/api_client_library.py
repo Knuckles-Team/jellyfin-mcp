@@ -1,8 +1,17 @@
 # Generated Library client
 from typing import Any
 
+from scion_sdk.exceptions import RefusalError
+
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.connector_contracts import composite
 from jellyfin_mcp.media_link import with_media_link_keys
+from jellyfin_mcp.song_match import (
+    DEFAULT_FLOOR,
+    DEFAULT_MARGIN,
+    DEFAULT_MATCH_THRESHOLD,
+    rank,
+)
 
 
 def _put_if_not_none(params: dict[str, Any], key: str, value: Any) -> None:
@@ -1894,3 +1903,71 @@ class LibraryClient(ApiBase):
         if user_id is not None:
             params["userId"] = user_id
         return self.request("GET", endpoint, params=params)
+
+    @composite
+    def match_songs(
+        self,
+        songs: list[dict[str, str]],
+        match_threshold: float = DEFAULT_MATCH_THRESHOLD,
+        margin: float = DEFAULT_MARGIN,
+        floor: float = DEFAULT_FLOOR,
+    ) -> dict[str, Any]:
+        """Match a wanted song list against the audio library, read-only.
+
+        Each line carries a title, an artist and an optional version
+        (original, live, remaster, acoustic, or free text); the reply
+        reports, per line in input order, matched, ambiguous or missing
+        with its ranked candidates — each carrying the item id, album, the
+        three scores and the reasons. Matching folds case, accents and
+        punctuation and drops feat. and bracketed notes from the
+        comparison; the thresholds are arguments with defaults. The same
+        input and library always give the same output.
+        """
+        if not songs:
+            raise RefusalError("SONG_LIST_EMPTY", "the song list is empty")
+        for number, line in enumerate(songs, start=1):
+            if not isinstance(line, dict) or not str(line.get("title", "")).strip():
+                raise RefusalError(
+                    "SONG_LINE_INVALID", f"song line {number} carries no title"
+                )
+        for name, value in (
+            ("match_threshold", match_threshold),
+            ("margin", margin),
+            ("floor", floor),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not 0.0 <= float(value) <= 1.0
+            ):
+                raise RefusalError(
+                    "THRESHOLD_INVALID", f"{name} is outside the unit range"
+                )
+        if floor > match_threshold:
+            raise RefusalError(
+                "THRESHOLD_INVALID", "floor is above the match threshold"
+            )
+        searched: dict[str, list[dict[str, Any]]] = {}
+        lines: list[dict[str, Any]] = []
+        for line in songs:
+            key = str(line.get("artist", "") or "").strip() or str(
+                line.get("title", "")
+            ).strip()
+            if key not in searched:
+                found = self.get_items(
+                    search_term=key, include_item_types=["Audio"]
+                )
+                searched[key] = list((found or {}).get("Items") or [])
+            ranked = rank(line, searched[key], match_threshold, margin, floor)
+            lines.append(
+                {
+                    "line": {
+                        "title": str(line.get("title", "")),
+                        "artist": str(line.get("artist", "") or ""),
+                        "version": str(line.get("version", "") or ""),
+                    },
+                    "status": ranked["status"],
+                    "candidates": ranked["candidates"],
+                }
+            )
+        return {"lines": lines, "count": len(lines)}

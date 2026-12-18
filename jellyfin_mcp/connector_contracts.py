@@ -63,6 +63,25 @@ CONTRACTS = (
                     ),
                 ),
             ),
+            ToolStep(
+                "jellyfin_match_songs",
+                params=("songs", "match_threshold", "margin", "floor"),
+                result=("lines", "count"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal("SONG_LIST_EMPTY", "the song list is empty"),
+                    Refusal("SONG_LINE_INVALID", "a song line carries no title"),
+                    Refusal(
+                        "THRESHOLD_INVALID",
+                        "a threshold is outside the unit range or out of order",
+                    ),
+                ),
+            ),
         ),
         description="Resolve a title to an item id and read the item.",
     ),
@@ -7926,6 +7945,7 @@ LINKS = (
             "jellyfin_get_item",
             "jellyfin_get_items",
             "jellyfin_get_search_hints",
+            "jellyfin_match_songs",
         ),
         prompts=(
             "jellyfin-operator",
@@ -8788,6 +8808,10 @@ COMPOSITES: tuple[Composite, ...] = (
             "jellyfin_add_sso_provider_config",
         ),
         writes=True,
+    ),
+    Composite(
+        "jellyfin_match_songs",
+        calls=("jellyfin_get_items",),
     ),
 )
 """Every composite tool the connector serves, declared with its operations."""
