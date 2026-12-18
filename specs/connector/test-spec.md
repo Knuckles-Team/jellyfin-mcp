@@ -22,7 +22,7 @@ Run `pytest -q tests/test_auth_header.py`. The served proof is the fleet accepta
 | T-009 | CONN-JELLYFIN-MCP-R009 | Unit | Recorded users | Name and link lookups return one user; email-only is refused. | `tests/test_user_provisioning.py` |
 | T-010 | CONN-JELLYFIN-MCP-R010 | Unit | Recorded plugin config | Link add and remove are idempotent, other fields unchanged, secret absent from output and audit. | `tests/test_sso_links.py` |
 | T-011 | CONN-JELLYFIN-MCP-R011 | Unit | Recorded audio library | Statuses and ranked candidates are stable; a near tie is ambiguous. | `tests/test_song_match.py` |
-| T-012 | CONN-JELLYFIN-MCP-R012 | Unit | Recorded playlist | Order, positions and no-op repeat hold; a non-audio id is refused. | `tests/test_playlist_reconcile.py` (planned) |
+| T-012 | CONN-JELLYFIN-MCP-R012 | Unit | Recorded playlist | Order, positions and no-op repeat hold; a non-audio id is refused. | `tests/test_playlist_reconcile.py` |
 
 ## Row test entries
 
@@ -36,7 +36,7 @@ Run `pytest -q tests/test_auth_header.py`. The served proof is the fleet accepta
 - `CONN-JELLYFIN-MCP-R009`: `tests/test_user_provisioning.py::test_find_user_by_name_and_by_link_and_refuses_email` — recorded-server fixtures prove the outcome and each typed refusal of the row.
 - `CONN-JELLYFIN-MCP-R010`: `tests/test_sso_links.py::test_links_are_idempotent_and_the_secret_never_leaves` — recorded-server fixtures prove the outcome and each typed refusal of the row.
 - `CONN-JELLYFIN-MCP-R011`: `tests/test_song_match.py::test_matches_are_deterministic_and_near_ties_are_ambiguous` — recorded-server fixtures prove the outcome and each typed refusal of the row.
-- `CONN-JELLYFIN-MCP-R012`: `tests/test_playlist_reconcile.py::test_reconcile_is_idempotent_ordered_and_refuses_non_audio` (planned) — recorded-server fixtures prove the outcome and each typed refusal of the row.
+- `CONN-JELLYFIN-MCP-R012`: `tests/test_playlist_reconcile.py::test_reconcile_is_idempotent_ordered_and_refuses_non_audio` — recorded-server fixtures prove the outcome and each typed refusal of the row.
 
 ## Failure modes
 

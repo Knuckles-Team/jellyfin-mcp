@@ -1,7 +1,11 @@
 # Generated Media client
 from typing import Any
 
+from scion_sdk.exceptions import RefusalError
+from scion_sdk.mcp.destructive import destructive_operation
+
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.connector_contracts import composite
 
 
 def _put_if_not_none(params: dict[str, Any], key: str, value: Any) -> None:
@@ -13,6 +17,15 @@ def _put_if_not_none(params: dict[str, Any], key: str, value: Any) -> None:
     """
     if value is not None:
         params[key] = value
+
+
+def _listed_items(response: Any) -> list[dict[str, Any]]:
+    """The Items list of one item-query response."""
+    if isinstance(response, dict):
+        items = response.get("Items")
+        if isinstance(items, list):
+            return [item for item in items if isinstance(item, dict)]
+    return []
 
 
 class MediaClient(ApiBase):
@@ -3809,3 +3822,177 @@ class MediaClient(ApiBase):
         if ids is not None:
             params["ids"] = ids
         return self.request("POST", endpoint, params=params)
+
+    @composite
+    # Row: CONN-JELLYFIN-MCP-R012 — declared destructive: the effect is the
+    # owner-approval gate until scion-sdk 0.18.1 replaces it with
+    # approval_required.
+    @destructive_operation
+    def reconcile_playlist(
+        self,
+        playlist_name: str,
+        lines: list[dict[str, Any]],
+        remove_others: bool = False,
+    ) -> dict[str, Any]:
+        """POST /Playlists — reconcile one ordered playlist to a wanted list.
+
+        Each line names one audio item id or holds a pending marker. The
+        playlist is created when absent, only the ids it lacks are added, and
+        each wanted id is moved into the requested relative order; a repeat
+        call with the same input changes nothing, and a later call whose
+        pending line is now resolved completes the playlist in place.
+        Unrelated items already in the playlist stay after the requested ones
+        unless ``remove_others`` is true. Everything refuses before the first
+        write: an empty name, a malformed line, a non-audio or unknown item
+        id and several playlists sharing the name.
+        """
+        name = str(playlist_name or "").strip()
+        if not name:
+            raise RefusalError("PLAYLIST_NAME_INVALID", "the playlist name is empty")
+        wanted: list[str] = []
+        for number, line in enumerate(lines, start=1):
+            if not isinstance(line, dict):
+                raise RefusalError(
+                    "INVALID_ARGUMENT", f"line {number} is not an object"
+                )
+            has_item = "item_id" in line
+            has_pending = "pending" in line
+            if has_item and has_pending:
+                raise RefusalError(
+                    "INVALID_ARGUMENT",
+                    f"line {number} names an item and a pending marker",
+                )
+            if not has_item and not has_pending:
+                raise RefusalError(
+                    "INVALID_ARGUMENT",
+                    f"line {number} names neither an item nor a pending marker",
+                )
+            if has_item:
+                item_id = str(line["item_id"]).strip()
+                if not item_id:
+                    raise RefusalError(
+                        "INVALID_ARGUMENT", f"line {number} holds an empty item id"
+                    )
+                if item_id not in wanted:
+                    wanted.append(item_id)
+        # Every read happens before the first write: the wanted ids are
+        # validated against the library and the name against the playlists.
+        known = (
+            {
+                str(item.get("Id", "")): item
+                for item in _listed_items(
+                    self.request("GET", "/Items", params={"ids": wanted})
+                )
+            }
+            if wanted
+            else {}
+        )
+        for item_id in wanted:
+            item = known.get(item_id)
+            if item is None:
+                raise RefusalError(
+                    "ITEM_UNKNOWN", f"the server holds no item with id {item_id}"
+                )
+            item_type = str(item.get("Type", ""))
+            if item_type != "Audio":
+                raise RefusalError(
+                    "ITEM_NOT_AUDIO",
+                    f"item {item_id} is a {item_type or 'unknown kind'}, not audio",
+                )
+        matches = [
+            playlist
+            for playlist in _listed_items(
+                self.request("GET", "/Items", params={"includeItemTypes": ["Playlist"]})
+            )
+            if str(playlist.get("Name", "")).casefold() == name.casefold()
+        ]
+        if len(matches) > 1:
+            raise RefusalError(
+                "PLAYLIST_AMBIGUOUS", f"several playlists are named {name}"
+            )
+        created = False
+        if matches:
+            playlist_id = str(matches[0].get("Id", ""))
+            held = [
+                str(entry.get("Id", ""))
+                for entry in _listed_items(self.get_playlist_items(playlist_id))
+            ]
+        else:
+            playlist = self.create_playlist(name=name)
+            playlist_id = str((playlist or {}).get("Id", ""))
+            created = True
+            held = []
+        missing = [item_id for item_id in wanted if item_id not in held]
+        others = [item_id for item_id in held if item_id not in wanted]
+        order = held + missing
+        if others and remove_others:
+            order = [item_id for item_id in order if item_id in wanted]
+        moved: list[str] = []
+        for index, item_id in enumerate(wanted):
+            if order[index] != item_id:
+                order.remove(item_id)
+                order.insert(index, item_id)
+                moved.append(item_id)
+        if missing:
+            self.add_item_to_playlist(playlist_id, ids=missing)
+        if others and remove_others:
+            self.remove_item_from_playlist(playlist_id, entry_ids=others)
+        for item_id in moved:
+            self.move_item(playlist_id, item_id, wanted.index(item_id))
+        counts = {"kept": 0, "added": 0, "moved": 0, "pending": 0}
+        line_reports: list[dict[str, Any]] = []
+        for line in lines:
+            if "pending" in line:
+                line_reports.append(
+                    {
+                        "item_id": None,
+                        "pending": str(line["pending"]),
+                        "action": "pending",
+                        "position": None,
+                    }
+                )
+                counts["pending"] += 1
+                continue
+            item_id = str(line["item_id"]).strip()
+            if item_id in missing:
+                action = "added"
+            elif item_id in moved:
+                action = "moved"
+            else:
+                action = "kept"
+            line_reports.append(
+                {
+                    "item_id": item_id,
+                    "pending": None,
+                    "action": action,
+                    "position": wanted.index(item_id),
+                }
+            )
+            counts[action] += 1
+        changed = (
+            created or bool(missing) or bool(moved) or (bool(others) and remove_others)
+        )
+        return {
+            "playlist_id": playlist_id,
+            "playlist_name": name,
+            "created": created,
+            "changed": changed,
+            "lines": line_reports,
+            "kept": counts["kept"],
+            "added": counts["added"],
+            "moved": counts["moved"],
+            "pending": counts["pending"],
+            "others": [
+                {
+                    "item_id": item_id,
+                    "action": "removed" if remove_others else "kept",
+                    "position": order.index(item_id) if item_id in order else None,
+                }
+                for item_id in others
+            ],
+            "message": (
+                "the playlist holds the wanted items in the requested order"
+                if changed
+                else "the playlist already held the wanted order; nothing changed"
+            ),
+        }

@@ -234,6 +234,32 @@ CONTRACTS = (
                     ),
                 ),
             ),
+            ToolStep(
+                "jellyfin_reconcile_playlist",
+                params=("playlist_name", "lines", "remove_others"),
+                result=("playlist_id", "created", "changed", "lines"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal("PLAYLIST_NAME_INVALID", "the playlist name is empty"),
+                    Refusal("ITEM_NOT_AUDIO", "a wanted item is not audio"),
+                    Refusal(
+                        "ITEM_UNKNOWN", "the server holds no item with the given id"
+                    ),
+                    Refusal(
+                        "PLAYLIST_AMBIGUOUS",
+                        "several playlists carry the requested name",
+                    ),
+                ),
+            ),
         ),
         description="Create a playlist, add items and read it back.",
     ),
@@ -7981,6 +8007,7 @@ LINKS = (
             "jellyfin_add_item_to_playlist",
             "jellyfin_create_playlist",
             "jellyfin_get_playlist_items",
+            "jellyfin_reconcile_playlist",
         ),
         prompts=("jellyfin-operator", "jellyfin-playback-coordinator"),
         skills=("jellyfin-media-playback",),
@@ -8812,6 +8839,17 @@ COMPOSITES: tuple[Composite, ...] = (
     Composite(
         "jellyfin_match_songs",
         calls=("jellyfin_get_items",),
+    ),
+    Composite(
+        "jellyfin_reconcile_playlist",
+        calls=(
+            "jellyfin_create_playlist",
+            "jellyfin_add_item_to_playlist",
+            "jellyfin_get_playlist_items",
+            "jellyfin_move_item",
+            "jellyfin_remove_item_from_playlist",
+        ),
+        writes=True,
     ),
 )
 """Every composite tool the connector serves, declared with its operations."""

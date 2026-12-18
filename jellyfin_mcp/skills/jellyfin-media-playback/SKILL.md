@@ -48,7 +48,7 @@ parameters named after the Jellyfin query/body fields.
 
 | Tools |
 |-------|
-| `jellyfin_get_artists`, `jellyfin_get_album_artists`, `jellyfin_get_artist_by_name`, `jellyfin_get_music_genres`, `jellyfin_create_playlist`, `jellyfin_add_item_to_playlist`, `jellyfin_get_playlist_items`, `jellyfin_get_instant_mix_from_song`, `jellyfin_get_audio_stream`, `jellyfin_get_video_stream`, `jellyfin_get_universal_audio_stream`, `jellyfin_get_playback_info`, `jellyfin_play`, `jellyfin_mark_played_item`, `jellyfin_report_playback_progress`, `jellyfin_get_lyrics` |
+| `jellyfin_get_artists`, `jellyfin_get_album_artists`, `jellyfin_get_artist_by_name`, `jellyfin_get_music_genres`, `jellyfin_create_playlist`, `jellyfin_add_item_to_playlist`, `jellyfin_get_playlist_items`, `jellyfin_reconcile_playlist`, `jellyfin_get_instant_mix_from_song`, `jellyfin_get_audio_stream`, `jellyfin_get_video_stream`, `jellyfin_get_universal_audio_stream`, `jellyfin_get_playback_info`, `jellyfin_play`, `jellyfin_mark_played_item`, `jellyfin_report_playback_progress`, `jellyfin_get_lyrics` |
 
 ### Key parameters
 - `item_id` — required for stream/playstate/lyrics/instant-mix actions.

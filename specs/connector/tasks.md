@@ -16,4 +16,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T010 [US2] CONN-JELLYFIN-MCP-R009 Find a user by name or by external link.
 - [x] T011 [US2] CONN-JELLYFIN-MCP-R010 Single sign-on canonical links and provider config, secret never returned.
 - [x] T012 [US2] CONN-JELLYFIN-MCP-R011 Match a wanted song list against the audio library.
-- [ ] T013 [US2] CONN-JELLYFIN-MCP-R012 Reconcile an ordered playlist, idempotently.
+- [x] T013 [US2] CONN-JELLYFIN-MCP-R012 Reconcile an ordered playlist, idempotently.

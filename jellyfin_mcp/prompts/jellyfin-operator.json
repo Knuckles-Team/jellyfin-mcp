@@ -298,6 +298,7 @@
       "jellyfin_post_updated_movies",
       "jellyfin_post_updated_series",
       "jellyfin_post_user_image",
+      "jellyfin_reconcile_playlist",
       "jellyfin_refresh_item",
       "jellyfin_refresh_library",
       "jellyfin_remove_from_collection",
