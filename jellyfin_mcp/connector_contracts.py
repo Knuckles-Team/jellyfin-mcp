@@ -611,6 +611,36 @@ CONTRACTS = (
         "jellyfin-create-user",
         (
             ToolStep(
+                "jellyfin_ensure_user",
+                params=("name", "libraries", "disabled"),
+                result=("user_id", "created", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal("USER_NAME_INVALID", "the user name is empty"),
+                    Refusal(
+                        "LIBRARY_UNKNOWN",
+                        "the server holds no library with the given name",
+                    ),
+                    Refusal(
+                        "USER_EXISTS_ADMIN",
+                        "the user exists as an administrator and is never changed",
+                    ),
+                    Refusal(
+                        "ADMIN_REFUSED",
+                        "the server refused the administrator operation",
+                    ),
+                ),
+            ),
+            ToolStep(
                 "jellyfin_get_users",
                 params=("is_disabled", "is_hidden"),
                 result=("Id", "Name"),
@@ -7857,6 +7887,7 @@ LINKS = (
         "jellyfin-create-user",
         tools=(
             "jellyfin_create_user_by_name",
+            "jellyfin_ensure_user",
             "jellyfin_get_users",
             "jellyfin_update_user_policy",
         ),
@@ -8550,7 +8581,18 @@ class Composite:
         object.__setattr__(self, "calls", tuple(self.calls))
 
 
-COMPOSITES: tuple[Composite, ...] = ()
+COMPOSITES: tuple[Composite, ...] = (
+    Composite(
+        "jellyfin_ensure_user",
+        calls=(
+            "jellyfin_get_users",
+            "jellyfin_create_user_by_name",
+            "jellyfin_update_user_policy",
+            "jellyfin_get_virtual_folders",
+        ),
+        writes=True,
+    ),
+)
 """Every composite tool the connector serves, declared with its operations."""
 
 

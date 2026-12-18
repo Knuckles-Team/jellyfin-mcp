@@ -48,7 +48,7 @@ def test_composites_are_declared_and_none_is_a_router() -> None:
         assert entry.tool.startswith("jellyfin_"), "a composite keeps the prefix"
         assert entry.calls, f"{entry.tool} declares no operations"
         assert entry.tool in served, f"{entry.tool} is declared but not served"
-        properties = served[entry.tool].parameters.get("properties", {})
+        properties = (served[entry.tool].input_schema or {}).get("properties", {})
         assert "action" not in properties
         assert "params_json" not in properties
         for called in entry.calls:

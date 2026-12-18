@@ -18,7 +18,7 @@ Run `pytest -q tests/test_auth_header.py`. The served proof is the fleet accepta
 | T-004 | CONN-JELLYFIN-MCP-R004 | Unit | Item read | `get_item` without a user id requests `/Items` with the `ids` filter; with a user id it requests the user-scoped route. | `tests/test_coverage_gap_fillers.py` |
 | T-005 | CONN-JELLYFIN-MCP-R005 | Unit | Surface | Every served tool is called by a contract step. | `tests/test_surface_contracts.py` |
 | T-006 | CONN-JELLYFIN-MCP-R003.1 | Unit | Surface | Every served composite is declared in the contract and none takes an action or params_json argument. | `tests/test_composite_tools.py` |
-| T-008 | CONN-JELLYFIN-MCP-R008 | Unit | Recorded server, absent then present user | Created once, policy non-admin with named libraries, a second call changes nothing, no credential in output. | `tests/test_user_provisioning.py` (planned) |
+| T-008 | CONN-JELLYFIN-MCP-R008 | Unit | Recorded server, absent then present user | Created once, policy non-admin with named libraries, a second call changes nothing, no credential in output. | `tests/test_user_provisioning.py` |
 | T-009 | CONN-JELLYFIN-MCP-R009 | Unit | Recorded users | Name and link lookups return one user; email-only is refused. | `tests/test_user_provisioning.py` (planned) |
 | T-010 | CONN-JELLYFIN-MCP-R010 | Unit | Recorded plugin config | Link add and remove are idempotent, other fields unchanged, secret absent from output and audit. | `tests/test_sso_links.py` (planned) |
 | T-011 | CONN-JELLYFIN-MCP-R011 | Unit | Recorded audio library | Statuses and ranked candidates are stable; a near tie is ambiguous. | `tests/test_song_match.py` (planned) |
@@ -32,7 +32,7 @@ Run `pytest -q tests/test_auth_header.py`. The served proof is the fleet accepta
 ## Row test entries (onboarding and playlist use cases)
 
 - `CONN-JELLYFIN-MCP-R003.1`: `tests/test_composite_tools.py::test_composites_are_declared_and_none_is_a_router` — recorded-server fixtures prove the outcome and each typed refusal of the row.
-- `CONN-JELLYFIN-MCP-R008`: `tests/test_user_provisioning.py::test_ensure_user_is_idempotent_least_privilege_and_credential_free` (planned) — recorded-server fixtures prove the outcome and each typed refusal of the row.
+- `CONN-JELLYFIN-MCP-R008`: `tests/test_user_provisioning.py::test_ensure_user_is_idempotent_least_privilege_and_credential_free` — recorded-server fixtures prove the outcome and each typed refusal of the row.
 - `CONN-JELLYFIN-MCP-R009`: `tests/test_user_provisioning.py::test_find_user_by_name_and_by_link_and_refuses_email` (planned) — recorded-server fixtures prove the outcome and each typed refusal of the row.
 - `CONN-JELLYFIN-MCP-R010`: `tests/test_sso_links.py::test_links_are_idempotent_and_the_secret_never_leaves` (planned) — recorded-server fixtures prove the outcome and each typed refusal of the row.
 - `CONN-JELLYFIN-MCP-R011`: `tests/test_song_match.py::test_matches_are_deterministic_and_near_ties_are_ambiguous` (planned) — recorded-server fixtures prove the outcome and each typed refusal of the row.

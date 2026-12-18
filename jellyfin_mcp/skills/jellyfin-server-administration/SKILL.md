@@ -40,9 +40,10 @@ Approve a Quick Connect sign-in code for a user.
 ### jellyfin-create-user
 Create a user and set the policy the household role needs.
 
-1. `jellyfin_get_users` (is_disabled, is_hidden)
-2. `jellyfin_create_user_by_name` (body) - needs the operator's approval.
-3. `jellyfin_update_user_policy` (user_id, body) - needs the operator's approval.
+1. `jellyfin_ensure_user` (name, libraries, disabled) - needs the operator's approval.
+2. `jellyfin_get_users` (is_disabled, is_hidden)
+3. `jellyfin_create_user_by_name` (body) - needs the operator's approval.
+4. `jellyfin_update_user_policy` (user_id, body) - needs the operator's approval.
 
 ### jellyfin-install-plugin
 Pick a catalog package, install it, and confirm the plugin list.
