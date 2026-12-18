@@ -40,9 +40,7 @@ def fold(text: Any) -> str:
 
 def notes_of(text: Any) -> str:
     """The bracketed and parenthesised notes of a title, in order."""
-    return " ".join(
-        match.strip("()[]") for match in _NOTE.findall(str(text or ""))
-    )
+    return " ".join(match.strip("()[]") for match in _NOTE.findall(str(text or "")))
 
 
 def score_version(wanted: Any, notes: Any) -> float:
@@ -70,7 +68,9 @@ def score_line(line: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
         if not wanted_artist
         else SequenceMatcher(None, wanted_artist, fold(artists)).ratio()
     )
-    version_score = score_version(line.get("version", ""), notes_of(item.get("Name", "")))
+    version_score = score_version(
+        line.get("version", ""), notes_of(item.get("Name", ""))
+    )
     return {
         "item_id": str(item.get("Id", "")),
         "album": item.get("Album"),
