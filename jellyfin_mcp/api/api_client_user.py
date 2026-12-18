@@ -502,6 +502,9 @@ class UserClient(ApiBase):
         return self.request("GET", endpoint, params=params)
 
     @composite
+    # Row: CONN-JELLYFIN-MCP-R008 — declared destructive: the effect is the
+    # owner-approval gate until scion-sdk 0.18.1 replaces it with
+    # approval_required.
     @destructive_operation
     def ensure_user(
         self,
@@ -548,7 +551,9 @@ class UserClient(ApiBase):
             ),
             None,
         )
-        if existing is not None and (existing.get("Policy") or {}).get("IsAdministrator"):
+        if existing is not None and (existing.get("Policy") or {}).get(
+            "IsAdministrator"
+        ):
             raise RefusalError(
                 "USER_EXISTS_ADMIN",
                 f"the user {name} exists as an administrator and is never changed",
@@ -606,20 +611,14 @@ class UserClient(ApiBase):
             if not needle:
                 raise RefusalError("USER_NAME_INVALID", "the user name is empty")
             matched = [
-                user
-                for user in users
-                if str(user.get("Name", "")).casefold() == needle
+                user for user in users if str(user.get("Name", "")).casefold() == needle
             ]
         elif external_username is not None:
             external_username = external_username.strip()
             if not external_username:
-                raise RefusalError(
-                    "INVALID_ARGUMENT", "the external username is empty"
-                )
+                raise RefusalError("INVALID_ARGUMENT", "the external username is empty")
             held = self._sso_link_users(external_username)
-            matched = [
-                user for user in users if str(user.get("Id", "")) in held
-            ]
+            matched = [user for user in users if str(user.get("Id", "")) in held]
         else:
             raise RefusalError(
                 "INVALID_ARGUMENT",

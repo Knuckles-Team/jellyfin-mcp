@@ -1912,16 +1912,16 @@ class LibraryClient(ApiBase):
         margin: float = DEFAULT_MARGIN,
         floor: float = DEFAULT_FLOOR,
     ) -> dict[str, Any]:
-        """Match a wanted song list against the audio library, read-only.
+        """GET /Items — match a wanted song list against the audio library.
 
-        Each line carries a title, an artist and an optional version
-        (original, live, remaster, acoustic, or free text); the reply
-        reports, per line in input order, matched, ambiguous or missing
-        with its ranked candidates — each carrying the item id, album, the
-        three scores and the reasons. Matching folds case, accents and
-        punctuation and drops feat. and bracketed notes from the
-        comparison; the thresholds are arguments with defaults. The same
-        input and library always give the same output.
+        The match is read-only. Each line carries a title, an artist and an
+        optional version (original, live, remaster, acoustic, or free text);
+        the reply reports, per line in input order, matched, ambiguous or
+        missing with its ranked candidates — each carrying the item id,
+        album, the three scores and the reasons. Matching folds case,
+        accents and punctuation and drops feat. and bracketed notes from
+        the comparison; the thresholds are arguments with defaults. The
+        same input and library always give the same output.
         """
         if not songs:
             raise RefusalError("SONG_LIST_EMPTY", "the song list is empty")
@@ -1950,13 +1950,12 @@ class LibraryClient(ApiBase):
         searched: dict[str, list[dict[str, Any]]] = {}
         lines: list[dict[str, Any]] = []
         for line in songs:
-            key = str(line.get("artist", "") or "").strip() or str(
-                line.get("title", "")
-            ).strip()
+            key = (
+                str(line.get("artist", "") or "").strip()
+                or str(line.get("title", "")).strip()
+            )
             if key not in searched:
-                found = self.get_items(
-                    search_term=key, include_item_types=["Audio"]
-                )
+                found = self.get_items(search_term=key, include_item_types=["Audio"])
                 searched[key] = list((found or {}).get("Items") or [])
             ranked = rank(line, searched[key], match_threshold, margin, floor)
             lines.append(

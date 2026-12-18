@@ -75,6 +75,9 @@ class SsoClient:
             for provider, config in sorted(self._configs().items())
         }
 
+    # Row: CONN-JELLYFIN-MCP-R010 — declared destructive: the effect is the
+    # owner-approval gate until scion-sdk 0.18.1 replaces it with
+    # approval_required.
     @destructive_operation
     def add_sso_provider_config(self, provider: str, body: dict[str, Any]) -> Any:
         """POST /sso/OID/Add/{provider} — writes one provider config back whole."""
@@ -90,7 +93,10 @@ class SsoClient:
 
     @composite
     def sso_list_providers(self) -> dict[str, Any]:
-        """Read the single sign-on providers, each with the client secret removed."""
+        """GET /sso/OID/Get — read the single sign-on providers.
+
+        Each provider is returned with the client secret removed.
+        """
         providers = self.get_sso_providers()
         return {
             "providers": [
@@ -101,6 +107,9 @@ class SsoClient:
         }
 
     @composite
+    # Row: CONN-JELLYFIN-MCP-R010 — declared destructive: the effect is the
+    # owner-approval gate until scion-sdk 0.18.1 replaces it with
+    # approval_required.
     @destructive_operation
     def sso_link_user(
         self, provider: str, external_username: str, user_id: str
@@ -157,6 +166,9 @@ class SsoClient:
         }
 
     @composite
+    # Row: CONN-JELLYFIN-MCP-R010 — declared destructive: the effect is the
+    # owner-approval gate until scion-sdk 0.18.1 replaces it with
+    # approval_required.
     @destructive_operation
     def sso_unlink_user(
         self, provider: str, external_username: str, user_id: str
