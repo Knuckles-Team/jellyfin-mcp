@@ -7553,6 +7553,31 @@ CONTRACTS = (
         "jellyfin-manage-users",
         (
             ToolStep(
+                "jellyfin_find_user",
+                params=("name", "external_username"),
+                result=(
+                    "found",
+                    "user_id",
+                    "name",
+                    "disabled",
+                    "administrator",
+                    "libraries",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "EMAIL_LOOKUP_UNSUPPORTED",
+                        "the server holds no email address for a user",
+                    ),
+                    Refusal("AMBIGUOUS_USER", "several users match the lookup"),
+                ),
+            ),
+            ToolStep(
                 "jellyfin_get_current_user",
                 params=(),
                 result=("result",),
@@ -8592,6 +8617,7 @@ LINKS = (
             "jellyfin_create_user_by_name",
             "jellyfin_delete_user",
             "jellyfin_delete_user_item_rating",
+            "jellyfin_find_user",
             "jellyfin_get_current_user",
             "jellyfin_get_item_user_data",
             "jellyfin_get_public_users",
@@ -8736,6 +8762,10 @@ COMPOSITES: tuple[Composite, ...] = (
             "jellyfin_get_virtual_folders",
         ),
         writes=True,
+    ),
+    Composite(
+        "jellyfin_find_user",
+        calls=("jellyfin_get_users", "jellyfin_get_sso_providers"),
     ),
     Composite(
         "jellyfin_sso_list_providers",

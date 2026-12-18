@@ -59,6 +59,7 @@
       "jellyfin_download_remote_subtitles",
       "jellyfin_enable_plugin",
       "jellyfin_ensure_user",
+      "jellyfin_find_user",
       "jellyfin_forgot_password",
       "jellyfin_forgot_password_pin",
       "jellyfin_get_additional_part",

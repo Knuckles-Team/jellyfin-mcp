@@ -8,6 +8,7 @@ from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.destructive import destructive_operation
 
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.api.api_client_sso import SsoClient
 from jellyfin_mcp.connector_contracts import composite
 
 
@@ -579,3 +580,92 @@ class UserClient(ApiBase):
             "libraries": wanted,
             "message": message,
         }
+
+    @composite
+    def find_user(
+        self, name: str | None = None, external_username: str | None = None
+    ) -> dict[str, Any]:
+        """Find the one user by name or by single sign-on link, read-only.
+
+        The name match folds case. The link match reads the single sign-on
+        plugin's canonical links — the link read of row R010 — and returns
+        the user they map the external username to; a server without the
+        plugin simply holds no links. The server holds no email address for
+        a user, so a lookup by email refuses and never guesses. Several
+        matches refuse rather than pick one; no match says so. The name
+        takes precedence when both are named.
+        """
+        users = self.get_users()
+        if name is not None:
+            needle = name.strip().casefold()
+            if "@" in needle:
+                raise RefusalError(
+                    "EMAIL_LOOKUP_UNSUPPORTED",
+                    "the server holds no email address for a user",
+                )
+            if not needle:
+                raise RefusalError("USER_NAME_INVALID", "the user name is empty")
+            matched = [
+                user
+                for user in users
+                if str(user.get("Name", "")).casefold() == needle
+            ]
+        elif external_username is not None:
+            external_username = external_username.strip()
+            if not external_username:
+                raise RefusalError(
+                    "INVALID_ARGUMENT", "the external username is empty"
+                )
+            held = self._sso_link_users(external_username)
+            matched = [
+                user for user in users if str(user.get("Id", "")) in held
+            ]
+        else:
+            raise RefusalError(
+                "INVALID_ARGUMENT",
+                "the lookup names neither a user name nor an external username",
+            )
+        if len(matched) > 1:
+            raise RefusalError("AMBIGUOUS_USER", "several users match the lookup")
+        if not matched:
+            return {
+                "found": False,
+                "user_id": None,
+                "name": None,
+                "disabled": None,
+                "administrator": None,
+                "libraries": [],
+                "all_libraries": False,
+                "message": "the server holds no user matching the lookup",
+            }
+        user = matched[0]
+        policy = user.get("Policy") or {}
+        return {
+            "found": True,
+            "user_id": str(user.get("Id", "")),
+            "name": str(user.get("Name", "")),
+            "disabled": bool(policy.get("IsDisabled", False)),
+            "administrator": bool(policy.get("IsAdministrator", False)),
+            "libraries": [str(folder) for folder in policy.get("EnabledFolders") or []],
+            "all_libraries": bool(policy.get("EnableAllFolders", False)),
+            "message": "the user holds an account",
+        }
+
+    def _sso_link_users(self, external_username: str) -> set[str]:
+        """The user ids the single sign-on plugin links the name to (row R010).
+
+        A server without the plugin answers 404 and simply holds no links;
+        the read is skipped rather than refused.
+        """
+        try:
+            configs = SsoClient(self).get_sso_providers()
+        except RefusalError as exc:
+            if exc.reason == "SSO_PLUGIN_ABSENT":
+                return set()
+            raise
+        held: set[str] = set()
+        for public in configs.values():
+            for name, user_id in public["canonical_links"].items():
+                if name == external_username:
+                    held.add(user_id)
+        return held
