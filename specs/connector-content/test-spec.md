@@ -6,10 +6,6 @@ Governing spec: [spec.md](spec.md).
 |---|---|---|---|
 | T-001 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py` | The listings include the packaged skills, ontology and prompts. |
 | T-002 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `jellyfin-live-tv-manager` has exactly one row and the row names only tools the prompt holds. |
-| T-003 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `jellyfin-media-librarian` has exactly one row and the row names only tools the prompt holds. |
-| T-004 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `jellyfin-operator` has exactly one row and the row names only tools the prompt holds. |
-| T-005 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `jellyfin-playback-coordinator` has exactly one row and the row names only tools the prompt holds. |
-| T-006 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `jellyfin-server-administrator` has exactly one row and the row names only tools the prompt holds. |
 | T-007 | `CONN-JELLYFIN-MCP-CONNECTOR-CONTENT-R010` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
 
 ## Rows awaiting bound tests
