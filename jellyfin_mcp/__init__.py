@@ -6,8 +6,9 @@ CONCEPT:JF-OS.governance.lazy-initialization — Lazy Initialization
 
 from scion_sdk.connector import Connector
 
+from jellyfin_mcp.api.api_client_sso import SsoClient
 from jellyfin_mcp.api_client import Api
-from jellyfin_mcp.auth import get_client
+from jellyfin_mcp.auth import get_client, get_sso_client
 from jellyfin_mcp.connector_contracts import validate_composites
 
 #: Operations the SDK refuses to serve unless they declare the owner-approval
@@ -17,7 +18,7 @@ OWNER_APPROVAL_OPERATIONS: tuple[str, ...] = ("merge_versions",)
 
 #: The connector serves no composite tool that ``COMPOSITES`` does not declare
 #: (CONN-JELLYFIN-MCP-R003.1): an undeclared one refuses the surface load.
-validate_composites((Api,))
+validate_composites((Api, SsoClient))
 
 connector = Connector(
     verbose_targets=(
@@ -28,6 +29,10 @@ connector = Connector(
                 {"method": method, "owner_approval_required": True}
                 for method in OWNER_APPROVAL_OPERATIONS
             ],
+        },
+        {
+            "client_cls": SsoClient,
+            "get_client": get_sso_client,
         },
     ),
     tools="jellyfin_mcp.mcp_server",

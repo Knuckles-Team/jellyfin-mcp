@@ -14,6 +14,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T008 [US2] CONN-JELLYFIN-MCP-R003.1 Composite tools are typed and declared, never routed.
 - [x] T009 [US2] CONN-JELLYFIN-MCP-R008 Ensure a user exists with least privilege.
 - [ ] T010 [US2] CONN-JELLYFIN-MCP-R009 Find a user by name or by external link.
-- [ ] T011 [US2] CONN-JELLYFIN-MCP-R010 Single sign-on canonical links and provider config, secret never returned.
+- [x] T011 [US2] CONN-JELLYFIN-MCP-R010 Single sign-on canonical links and provider config, secret never returned.
 - [ ] T012 [US2] CONN-JELLYFIN-MCP-R011 Match a wanted song list against the audio library.
 - [ ] T013 [US2] CONN-JELLYFIN-MCP-R012 Reconcile an ordered playlist, idempotently.

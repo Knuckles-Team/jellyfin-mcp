@@ -7760,6 +7760,138 @@ CONTRACTS = (
         ),
         description="Read, then change, the users tools of the Jellyfin server; reads first, destructive calls need confirmation.",
     ),
+    ToolUseContract(
+        "jellyfin-manage-sso",
+        (
+            ToolStep(
+                "jellyfin_get_sso_providers",
+                params=(),
+                result=(
+                    "endpoint",
+                    "enabled",
+                    "role_claim",
+                    "roles",
+                    "admin_roles",
+                    "canonical_links",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_add_sso_provider_config",
+                params=("provider", "body"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_list_providers",
+                params=(),
+                result=("providers", "count"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_link_user",
+                params=("provider", "external_username", "user_id"),
+                result=("provider", "external_username", "user_id", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                    Refusal(
+                        "SSO_PROVIDER_UNKNOWN",
+                        "the server holds no provider with the given name",
+                    ),
+                    Refusal(
+                        "SSO_LINK_CONFLICT",
+                        "the external name is linked to another user",
+                    ),
+                    Refusal(
+                        "USER_UNKNOWN", "the server holds no user with the given id"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_unlink_user",
+                params=("provider", "external_username", "user_id"),
+                result=("provider", "external_username", "user_id", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                    Refusal(
+                        "SSO_PROVIDER_UNKNOWN",
+                        "the server holds no provider with the given name",
+                    ),
+                    Refusal(
+                        "SSO_LINK_CONFLICT",
+                        "the external name is linked to another user",
+                    ),
+                    Refusal(
+                        "USER_UNKNOWN", "the server holds no user with the given id"
+                    ),
+                ),
+            ),
+        ),
+        description="Read, then change, the single sign-on links of the Jellyfin server; reads first, destructive calls need confirmation.",
+    ),
 )
 
 LINKS = (
@@ -8475,6 +8607,18 @@ LINKS = (
         prompts=("jellyfin-operator", "jellyfin-server-administrator"),
         skills=("jellyfin-server-administration",),
     ),
+    SurfaceLink(
+        "jellyfin-manage-sso",
+        tools=(
+            "jellyfin_add_sso_provider_config",
+            "jellyfin_get_sso_providers",
+            "jellyfin_sso_link_user",
+            "jellyfin_sso_list_providers",
+            "jellyfin_sso_unlink_user",
+        ),
+        prompts=("jellyfin-operator", "jellyfin-server-administrator"),
+        skills=("jellyfin-server-administration",),
+    ),
 )
 
 LOCATIONS = (
@@ -8530,6 +8674,7 @@ ROLES = (
             "jellyfin-manage-server-config",
             "jellyfin-manage-server-logs",
             "jellyfin-manage-sessions-devices",
+            "jellyfin-manage-sso",
             "jellyfin-manage-users",
             "jellyfin-quick-connect-sign-in",
             "jellyfin-server-health-check",
@@ -8589,6 +8734,28 @@ COMPOSITES: tuple[Composite, ...] = (
             "jellyfin_create_user_by_name",
             "jellyfin_update_user_policy",
             "jellyfin_get_virtual_folders",
+        ),
+        writes=True,
+    ),
+    Composite(
+        "jellyfin_sso_list_providers",
+        calls=("jellyfin_get_sso_providers",),
+    ),
+    Composite(
+        "jellyfin_sso_link_user",
+        calls=(
+            "jellyfin_get_sso_providers",
+            "jellyfin_get_user_by_id",
+            "jellyfin_add_sso_provider_config",
+        ),
+        writes=True,
+    ),
+    Composite(
+        "jellyfin_sso_unlink_user",
+        calls=(
+            "jellyfin_get_sso_providers",
+            "jellyfin_get_user_by_id",
+            "jellyfin_add_sso_provider_config",
         ),
         writes=True,
     ),
