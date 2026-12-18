@@ -8,11 +8,16 @@ from scion_sdk.connector import Connector
 
 from jellyfin_mcp.api_client import Api
 from jellyfin_mcp.auth import get_client
+from jellyfin_mcp.connector_contracts import validate_composites
 
 #: Operations the SDK refuses to serve unless they declare the owner-approval
 #: flag (SCION-SCM-R003.3): every non-read method whose name holds the
 #: ``merge`` token.
 OWNER_APPROVAL_OPERATIONS: tuple[str, ...] = ("merge_versions",)
+
+#: The connector serves no composite tool that ``COMPOSITES`` does not declare
+#: (CONN-JELLYFIN-MCP-R003.1): an undeclared one refuses the surface load.
+validate_composites((Api,))
 
 connector = Connector(
     verbose_targets=(

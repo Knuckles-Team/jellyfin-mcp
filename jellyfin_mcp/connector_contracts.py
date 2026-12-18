@@ -1,5 +1,10 @@
 """Surface contracts: tool use, links, data locations and business roles."""
 
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from typing import Any
+
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.surface_contracts import (
     BusinessRole,
     DataLocation,
@@ -8523,3 +8528,75 @@ ROLES = (
         ),
     ),
 )
+
+COMPOSITE_MARKER = "jellyfin_composite"
+"""The attribute :func:`composite` stamps on a client method that joins operations."""
+
+
+@dataclass(frozen=True)
+class Composite:
+    """One composite tool the connector serves, with the operations it calls.
+
+    A composite joins several operations of one Jellyfin server into a single
+    typed tool (CONN-JELLYFIN-MCP-R003.1); ``writes`` marks the composites
+    whose effect the SDK confirmation guards.
+    """
+
+    tool: str
+    calls: tuple[str, ...]
+    writes: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "calls", tuple(self.calls))
+
+
+COMPOSITES: tuple[Composite, ...] = ()
+"""Every composite tool the connector serves, declared with its operations."""
+
+
+def composite(method: Callable[..., Any]) -> Callable[..., Any]:
+    """Mark a client method as a composite tool that must appear in ``COMPOSITES``.
+
+    The mark is what :func:`validate_composites` looks for, so a client method
+    that joins operations without a declaration refuses the surface load.
+    """
+    setattr(method, COMPOSITE_MARKER, True)
+    return method
+
+
+def composite_tools(clients: Iterable[type]) -> tuple[str, ...]:
+    """The tool names the marked public methods of ``clients`` serve."""
+    tools: list[str] = []
+    for client in clients:
+        for name in dir(client):
+            if name.startswith("_"):
+                continue
+            attr = getattr(client, name, None)
+            if not callable(attr) or isinstance(attr, type):
+                continue
+            if not getattr(attr, COMPOSITE_MARKER, False):
+                continue
+            tool = name if name.startswith("jellyfin_") else f"jellyfin_{name}"
+            if tool not in tools:
+                tools.append(tool)
+    return tuple(tools)
+
+
+def validate_composites(
+    clients: Iterable[type], served: Iterable[str] | None = None
+) -> None:
+    """Refuse an undeclared composite tool (CONN-JELLYFIN-MCP-R003.1).
+
+    Every marked client method whose tool the server serves must be declared
+    in ``COMPOSITES``; when ``served`` names the served tools, only those count.
+    """
+    declared = {entry.tool for entry in COMPOSITES}
+    known = None if served is None else set(served)
+    for tool in composite_tools(clients):
+        if known is not None and tool not in known:
+            continue
+        if tool not in declared:
+            raise RefusalError(
+                "COMPOSITE_UNDECLARED",
+                f"the composite tool {tool} is not declared in COMPOSITES",
+            )
