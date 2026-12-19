@@ -97,14 +97,12 @@ def test_matches_are_deterministic_and_near_ties_are_ambiguous() -> None:
     to pick: two candidates inside the margin make the line ambiguous.
     """
     from fastmcp import Client, FastMCP
-
-    from jellyfin_mcp.song_match import fold
     from scion_sdk.mcp.method_tools import register_method_tools
 
+    from jellyfin_mcp.song_match import fold
+
     # The folding rules the matcher compares with.
-    assert (
-        fold("Beyoncé! — Àvec (feat. someone) [Remastered]") == "beyonce avec"
-    )
+    assert fold("Beyoncé! — Àvec (feat. someone) [Remastered]") == "beyonce avec"
 
     server = RecordedJellyfin()
     mcp = FastMCP("jellyfin-under-test")
@@ -112,7 +110,9 @@ def test_matches_are_deterministic_and_near_ties_are_ambiguous() -> None:
 
     async def call(arguments: dict):
         async with Client(mcp) as client:
-            return (await client.call_tool("jellyfin_match_songs", arguments)).structured_content
+            return (
+                await client.call_tool("jellyfin_match_songs", arguments)
+            ).structured_content
 
     # The same input and library always give the same output.
     result = asyncio.run(call({"songs": SONGS}))

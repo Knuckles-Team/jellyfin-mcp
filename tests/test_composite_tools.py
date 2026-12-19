@@ -25,11 +25,11 @@ def test_composites_are_declared_and_none_is_a_router() -> None:
     checked against the served surface, and an undeclared composite is refused.
     """
     from fastmcp import Client
+    from scion_sdk.connector import build_server
+    from scion_sdk.exceptions import RefusalError
 
     from jellyfin_mcp.api_client import Api
     from jellyfin_mcp.connector_contracts import COMPOSITES, validate_composites
-    from scion_sdk.connector import build_server
-    from scion_sdk.exceptions import RefusalError
 
     _, mcp = build_server("jellyfin_mcp", command_args=[])
 

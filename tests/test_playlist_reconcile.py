@@ -106,7 +106,6 @@ def test_reconcile_is_idempotent_ordered_and_refuses_non_audio() -> None:
     any write.
     """
     from fastmcp import Client, FastMCP
-
     from scion_sdk.mcp.method_tools import register_method_tools
 
     from jellyfin_mcp import OWNER_APPROVAL_OPERATIONS
@@ -133,9 +132,7 @@ def test_reconcile_is_idempotent_ordered_and_refuses_non_audio() -> None:
             ).structured_content
 
     # An unapproved call changes nothing: the gate holds the writes.
-    unconfirmed = asyncio.run(
-        call({"playlist_name": "Evening Mix", "lines": MIX})
-    )
+    unconfirmed = asyncio.run(call({"playlist_name": "Evening Mix", "lines": MIX}))
     assert unconfirmed["cancelled"] is True
     assert server.writes == []
     assert server.playlists == []

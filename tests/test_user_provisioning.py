@@ -91,9 +91,9 @@ def test_ensure_user_is_idempotent_least_privilege_and_credential_free() -> None
     call changes nothing, and every typed refusal of the row fires.
     """
     from fastmcp import Client, FastMCP
+    from scion_sdk.mcp.method_tools import register_method_tools
 
     from jellyfin_mcp.api.api_client_user import UserClient
-    from scion_sdk.mcp.method_tools import register_method_tools
 
     server = RecordedJellyfin()
     mcp = FastMCP("jellyfin-under-test")
@@ -101,7 +101,9 @@ def test_ensure_user_is_idempotent_least_privilege_and_credential_free() -> None
 
     async def call(arguments: dict):
         async with Client(mcp) as client:
-            return (await client.call_tool("jellyfin_ensure_user", arguments)).structured_content
+            return (
+                await client.call_tool("jellyfin_ensure_user", arguments)
+            ).structured_content
 
     # An unapproved call changes nothing: the gate holds the write.
     unconfirmed = asyncio.run(call({"name": "person-one", "libraries": ["Music"]}))
@@ -119,7 +121,9 @@ def test_ensure_user_is_idempotent_least_privilege_and_credential_free() -> None
         endpoint_user_two_policy,
     ]
     policy = server.users[1]["Policy"]
-    assert policy["IsAdministrator"] is False and policy["EnabledFolders"] == ["lib-music"]
+    assert policy["IsAdministrator"] is False and policy["EnabledFolders"] == [
+        "lib-music"
+    ]
     assert policy["EnableAllDevices"] is False
     assert policy["EnableLiveTvAccess"] is False
     assert policy["EnableContentDeletion"] is False
@@ -195,9 +199,9 @@ def test_find_user_by_name_and_by_link_and_refuses_email() -> None:
     links, and a lookup by email refuses without ever guessing.
     """
     from fastmcp import Client, FastMCP
+    from scion_sdk.mcp.method_tools import register_method_tools
 
     from jellyfin_mcp.api.api_client_user import UserClient
-    from scion_sdk.mcp.method_tools import register_method_tools
 
     server = RecordedJellyfin()
     server.users.extend(
@@ -229,7 +233,9 @@ def test_find_user_by_name_and_by_link_and_refuses_email() -> None:
 
     async def call(arguments: dict):
         async with Client(mcp) as client:
-            return (await client.call_tool("jellyfin_find_user", arguments)).structured_content
+            return (
+                await client.call_tool("jellyfin_find_user", arguments)
+            ).structured_content
 
     # The name match folds case and carries the account state.
     found = asyncio.run(call({"name": "PERSON-ONE"}))
