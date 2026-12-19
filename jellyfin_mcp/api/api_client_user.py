@@ -9,6 +9,7 @@ from scion_sdk.mcp.destructive import destructive_operation
 
 from jellyfin_mcp.api.api_client_base import ApiBase
 from jellyfin_mcp.api.api_client_sso import SsoClient
+from jellyfin_mcp.api_views import AuthProviderListView, build_auth_provider_list_view
 from jellyfin_mcp.connector_contracts import composite
 
 
@@ -220,17 +221,30 @@ class UserClient(ApiBase):
         params = None
         return self.request("POST", endpoint, params=params)
 
-    def get_password_reset_providers(self) -> Any:
-        """Get all password reset providers."""
+    # The effect-check write-token rule serves this read only with a
+    # destructive declaration (the tool name carries "reset"), and the
+    # endpoint's response shape is defined by an external openapi
+    # document, not the Jellyfin core source, so no field model would be
+    # honest; the declaration is the treatment the task sanctions.
+    @destructive_operation
+    def _get_password_reset_providers(self) -> Any:
+        """Get all password reset providers, served destructive."""
         endpoint = "/Auth/PasswordResetProviders"
         params = None
         return self.request("GET", endpoint, params=params)
 
-    def get_auth_providers(self) -> Any:
-        """Get all auth providers."""
+    def _get_auth_providers(self) -> AuthProviderListView:
+        """Get all auth providers, scalar names only.
+
+        A structured descriptor from this endpoint is server-defined and
+        can hold credentials, so the served ``jellyfin_get_auth_providers``
+        tool drops it, never passes it through.
+        """
         endpoint = "/Auth/Providers"
         params = None
-        return self.request("GET", endpoint, params=params)
+        return build_auth_provider_list_view(
+            self.request("GET", endpoint, params=params)
+        )
 
     def get_sessions(
         self,

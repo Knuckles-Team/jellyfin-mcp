@@ -5,6 +5,10 @@ from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.destructive import destructive_operation
 
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.api_views import (
+    DefaultListingProviderView,
+    build_default_listing_provider_view,
+)
 from jellyfin_mcp.connector_contracts import composite
 
 
@@ -2027,11 +2031,18 @@ class MediaClient(ApiBase):
             params["id"] = id
         return self.request("DELETE", endpoint, params=params)
 
-    def get_default_listing_provider(self) -> Any:
-        """Gets default listings provider info."""
+    def _get_default_listing_provider(self) -> DefaultListingProviderView:
+        """Gets default listings provider info, allowlisted to safe facts.
+
+        The endpoint also carries the provider's username and password;
+        the served ``jellyfin_get_default_listing_provider`` tool never
+        keeps them.
+        """
         endpoint = "/LiveTv/ListingProviders/Default"
         params = None
-        return self.request("GET", endpoint, params=params)
+        return build_default_listing_provider_view(
+            self.request("GET", endpoint, params=params)
+        )
 
     def get_lineups(
         self,

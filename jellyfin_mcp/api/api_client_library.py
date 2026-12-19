@@ -4,6 +4,10 @@ from typing import Any
 from scion_sdk.exceptions import RefusalError
 
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.api_views import (
+    RemoteImageProviderListView,
+    build_remote_image_provider_list_view,
+)
 from jellyfin_mcp.connector_contracts import composite
 from jellyfin_mcp.media_link import with_media_link_keys
 from jellyfin_mcp.song_match import (
@@ -1476,12 +1480,18 @@ class LibraryClient(ApiBase):
             params["imageUrl"] = image_url
         return self.request("POST", endpoint, params=params)
 
-    def get_remote_image_providers(self, item_id: str) -> Any:
-        """Gets available remote image providers for an item."""
+    def _get_remote_image_providers(self, item_id: str) -> RemoteImageProviderListView:
+        """Gets available remote image providers for an item, allowlisted.
+
+        The served ``jellyfin_get_remote_image_providers`` tool returns
+        the closed ``RemoteImageProviderListView``.
+        """
         endpoint = "/Items/{itemId}/RemoteImages/Providers"
         endpoint = endpoint.replace("{itemId}", str(item_id))
         params = None
-        return self.request("GET", endpoint, params=params)
+        return build_remote_image_provider_list_view(
+            self.request("GET", endpoint, params=params)
+        )
 
     def get_search_hints(
         self,

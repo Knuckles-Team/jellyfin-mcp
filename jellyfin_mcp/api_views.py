@@ -81,3 +81,226 @@ def build_sso_provider_list_view(configs: dict[str, Any]) -> SsoProviderListView
         ],
         count=len(views),
     )
+
+
+# --- System configuration reads -----------------------------------------
+
+
+class SystemConfigurationView(BaseModel):
+    """The application configuration, allowlisted to safe scalar facts.
+
+    The endpoint serves the whole server configuration, which holds
+    credential-shaped settings; the allowlist keeps only the safe scalar
+    facts a caller needs, picked from the upstream dict.
+    """
+
+    server_name: str | None = None
+    ui_culture: str | None = None
+    preferred_metadata_language: str | None = None
+    metadata_country_code: str | None = None
+    is_startup_wizard_completed: bool | None = None
+    cache_size: int | None = None
+    library_monitor_delay: int | None = None
+    remote_client_bitrate_limit: int | None = None
+
+
+class StartupConfigurationView(BaseModel):
+    """The startup wizard configuration: the four fields it holds."""
+
+    server_name: str | None = None
+    ui_culture: str | None = None
+    metadata_country_code: str | None = None
+    preferred_metadata_language: str | None = None
+
+
+class NamedConfigurationView(BaseModel):
+    """The requested configuration section by name.
+
+    The section content is server- and section-defined and can hold
+    credentials, so the allowlist keeps no content field: the read
+    confirms the server answers for the named section and serves its
+    name only.
+    """
+
+    section_name: str
+
+
+class DashboardConfigurationPageView(BaseModel):
+    """The requested dashboard configuration page by name.
+
+    Dashboard configuration pages are dashboard- and plugin-defined and
+    can hold credentials, so the allowlist keeps no content field.
+    """
+
+    page_name: str | None = None
+
+
+class ConfigurationPagesView(BaseModel):
+    """The configuration-page query this read answered.
+
+    The page catalogue is dashboard-defined, so the allowlist keeps no
+    content field: the read serves the filter it answered with.
+    """
+
+    main_menu_only: bool = False
+
+
+class PluginConfigurationView(BaseModel):
+    """The requested plugin's configuration by plugin id.
+
+    A plugin's configuration is plugin-defined free-form and can hold
+    credentials (an API key, a shared secret), so the allowlist keeps no
+    content field: the read confirms the plugin answers and serves the
+    plugin id only.
+    """
+
+    plugin_id: str
+
+
+class TmdbClientConfigurationView(BaseModel):
+    """The TMDb image provider whose client configuration was read.
+
+    The option content is server-defined and can hold credentials, so
+    the allowlist keeps no content field.
+    """
+
+    provider_name: str = "tmdb"
+
+
+# --- Provider-list reads ---------------------------------------------------
+
+
+class AuthProviderListView(BaseModel):
+    """The authentication provider names.
+
+    Only scalar provider names are served; a structured descriptor from
+    this endpoint is server-defined and can hold credentials, so it is
+    dropped, never passed through.
+    """
+
+    providers: list[str] = Field(default_factory=list)
+
+
+class RemoteImageProviderView(BaseModel):
+    """One remote image provider: its name and the image types it serves."""
+
+    name: str | None = None
+    supported_images: list[str] = Field(default_factory=list)
+
+
+class RemoteImageProviderListView(BaseModel):
+    """The remote image providers available for one item."""
+
+    providers: list[RemoteImageProviderView] = Field(default_factory=list)
+
+
+class DefaultListingProviderView(BaseModel):
+    """The default listings provider, allowlisted to safe facts.
+
+    The endpoint also carries the provider's username and password; the
+    allowlist never keeps them (nor the listing id, the file-system path
+    or the user agent).
+    """
+
+    provider_type: str | None = None
+    country: str | None = None
+    preferred_language: str | None = None
+    enable_all_tuners: bool = True
+
+
+def build_system_configuration_view(raw: Any) -> SystemConfigurationView:
+    """The upstream application configuration, picked by allowlist."""
+    config = raw if isinstance(raw, dict) else {}
+    return SystemConfigurationView(
+        server_name=config.get("ServerName"),
+        ui_culture=config.get("UICulture"),
+        preferred_metadata_language=config.get("PreferredMetadataLanguage"),
+        metadata_country_code=config.get("MetadataCountryCode"),
+        is_startup_wizard_completed=config.get("IsStartupWizardCompleted"),
+        cache_size=config.get("CacheSize"),
+        library_monitor_delay=config.get("LibraryMonitorDelay"),
+        remote_client_bitrate_limit=config.get("RemoteClientBitrateLimit"),
+    )
+
+
+def build_startup_configuration_view(raw: Any) -> StartupConfigurationView:
+    """The upstream startup wizard configuration, picked by allowlist."""
+    config = raw if isinstance(raw, dict) else {}
+    return StartupConfigurationView(
+        server_name=config.get("ServerName"),
+        ui_culture=config.get("UICulture"),
+        metadata_country_code=config.get("MetadataCountryCode"),
+        preferred_metadata_language=config.get("PreferredMetadataLanguage"),
+    )
+
+
+def build_named_configuration_view(raw: Any, key: str) -> NamedConfigurationView:
+    """The named-section read receipt; the section content is not served."""
+    return NamedConfigurationView(section_name=str(key))
+
+
+def build_dashboard_configuration_page_view(
+    raw: Any, name: str | None
+) -> DashboardConfigurationPageView:
+    """The dashboard-page read receipt; the page content is not served."""
+    return DashboardConfigurationPageView(page_name=None if name is None else str(name))
+
+
+def build_configuration_pages_view(
+    raw: Any, enable_in_main_menu: bool | None
+) -> ConfigurationPagesView:
+    """The configuration-page read receipt; the page content is not served."""
+    return ConfigurationPagesView(main_menu_only=bool(enable_in_main_menu))
+
+
+def build_plugin_configuration_view(
+    raw: Any, plugin_id: str
+) -> PluginConfigurationView:
+    """The plugin-configuration read receipt; the plugin content is not served."""
+    return PluginConfigurationView(plugin_id=str(plugin_id))
+
+
+def build_tmdb_client_configuration_view(raw: Any) -> TmdbClientConfigurationView:
+    """The TMDb client-configuration read receipt; the options are not served."""
+    return TmdbClientConfigurationView()
+
+
+def build_auth_provider_list_view(raw: Any) -> AuthProviderListView:
+    """The upstream provider list, scalar names only."""
+    items = raw if isinstance(raw, list) else []
+    return AuthProviderListView(
+        providers=[name for name in items if isinstance(name, str)]
+    )
+
+
+def build_remote_image_provider_list_view(
+    raw: Any,
+) -> RemoteImageProviderListView:
+    """The upstream provider list, the image-provider fields picked."""
+    items = raw if isinstance(raw, list) else []
+    providers: list[RemoteImageProviderView] = []
+    for item in items:
+        if isinstance(item, dict):
+            providers.append(
+                RemoteImageProviderView(
+                    name=item.get("Name"),
+                    supported_images=[
+                        str(image_type)
+                        for image_type in item.get("SupportedImages") or []
+                    ],
+                )
+            )
+        elif isinstance(item, str):
+            providers.append(RemoteImageProviderView(name=item))
+    return RemoteImageProviderListView(providers=providers)
+
+
+def build_default_listing_provider_view(raw: Any) -> DefaultListingProviderView:
+    """The upstream listings provider info, picked by allowlist."""
+    config = raw if isinstance(raw, dict) else {}
+    return DefaultListingProviderView(
+        provider_type=config.get("Type"),
+        country=config.get("Country"),
+        preferred_language=config.get("PreferredLanguage"),
+        enable_all_tuners=bool(config.get("EnableAllTuners", True)),
+    )

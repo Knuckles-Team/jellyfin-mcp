@@ -11,14 +11,32 @@
 # model's properties. scion-sdk 0.18 serves the model hint itself; the
 # fleet moves to it at landing.
 
+from typing import Any
+
 from fastmcp import FastMCP
 from fastmcp.dependencies import Depends
 from scion_sdk.mcp.concurrency import run_blocking
 
-from jellyfin_mcp.api_views import SsoProviderListView, SsoProvidersView
-from jellyfin_mcp.auth import get_sso_client
+from jellyfin_mcp.api_views import (
+    AuthProviderListView,
+    ConfigurationPagesView,
+    DashboardConfigurationPageView,
+    DefaultListingProviderView,
+    NamedConfigurationView,
+    PluginConfigurationView,
+    RemoteImageProviderListView,
+    SsoProviderListView,
+    SsoProvidersView,
+    StartupConfigurationView,
+    SystemConfigurationView,
+    TmdbClientConfigurationView,
+)
+from jellyfin_mcp.auth import get_client, get_sso_client
 
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False}
+# The effect-check write-token rule serves jellyfin_get_password_reset_providers
+# only with a destructive declaration (the tool name carries "reset").
+DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True}
 
 
 def register_closed_read_tools(mcp: FastMCP) -> None:
@@ -45,3 +63,139 @@ def register_closed_read_tools(mcp: FastMCP) -> None:
         closed allowlist row (CONN-JELLYFIN-MCP-R010).
         """
         return await run_blocking(client._sso_list_providers)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_configuration(
+        client=Depends(get_client),
+    ) -> SystemConfigurationView:
+        """GET /System/Configuration — the application configuration.
+
+        The served shape is the closed allowlist view
+        ``SystemConfigurationView``; a new upstream configuration field
+        cannot leak through.
+        """
+        return await run_blocking(client._get_configuration)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_named_configuration(
+        key: str,
+        client=Depends(get_client),
+    ) -> NamedConfigurationView:
+        """GET /System/Configuration/{key} — a named configuration.
+
+        The section content is server- and section-defined and can hold
+        credentials, so the served shape is the read receipt
+        ``NamedConfigurationView``: the section name only.
+        """
+        return await run_blocking(client._get_named_configuration, key)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_dashboard_configuration_page(
+        name: str | None = None,
+        client=Depends(get_client),
+    ) -> DashboardConfigurationPageView:
+        """GET /web/ConfigurationPage — a dashboard configuration page.
+
+        Dashboard pages are dashboard- and plugin-defined and can hold
+        credentials, so the served shape is the read receipt
+        ``DashboardConfigurationPageView``: the page name only.
+        """
+        return await run_blocking(client._get_dashboard_configuration_page, name)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_configuration_pages(
+        enable_in_main_menu: bool | None = None,
+        client=Depends(get_client),
+    ) -> ConfigurationPagesView:
+        """GET /web/ConfigurationPages — the configuration pages.
+
+        The catalogue is dashboard-defined, so the served shape is the
+        read receipt ``ConfigurationPagesView``: the filter answered.
+        """
+        return await run_blocking(client._get_configuration_pages, enable_in_main_menu)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_plugin_configuration(
+        plugin_id: str,
+        client=Depends(get_client),
+    ) -> PluginConfigurationView:
+        """GET /Plugins/{pluginId}/Configuration — a plugin's configuration.
+
+        A plugin's configuration is plugin-defined free-form and can hold
+        credentials, so the served shape is the read receipt
+        ``PluginConfigurationView``: the plugin id only.
+        """
+        return await run_blocking(client._get_plugin_configuration, plugin_id)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_get_startup_configuration(
+        client=Depends(get_client),
+    ) -> StartupConfigurationView:
+        """GET /Startup/Configuration — the startup wizard configuration.
+
+        The served shape is the closed allowlist view
+        ``StartupConfigurationView``.
+        """
+        return await run_blocking(client._get_startup_configuration)
+
+    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    async def jellyfin_tmdb_client_configuration(
+        client=Depends(get_client),
+    ) -> TmdbClientConfigurationView:
+        """GET /Tmdb/ClientConfiguration — the TMDb client configuration.
+
+        The option content is server-defined and can hold credentials, so
+        the served shape is the read receipt
+        ``TmdbClientConfigurationView``.
+        """
+        return await run_blocking(client._tmdb_client_configuration)
+
+    @mcp.tool(tags={"read", "auth"}, annotations=READ_ONLY)
+    async def jellyfin_get_auth_providers(
+        client=Depends(get_client),
+    ) -> AuthProviderListView:
+        """GET /Auth/Providers — the authentication provider names.
+
+        Only scalar provider names are served; a structured descriptor
+        from this endpoint is server-defined and can hold credentials, so
+        it is dropped, never passed through.
+        """
+        return await run_blocking(client._get_auth_providers)
+
+    @mcp.tool(tags={"write", "auth"}, annotations=DESTRUCTIVE)
+    async def jellyfin_get_password_reset_providers(
+        client=Depends(get_client),
+    ) -> Any:
+        """GET /Auth/PasswordResetProviders — the password reset providers.
+
+        Served destructive: the effect-check write-token rule serves this
+        read only with a destructive declaration (the tool name carries
+        "reset"), and the endpoint's response shape is defined by an
+        external openapi document, not the Jellyfin core source, so no
+        field model would be honest.
+        """
+        return await run_blocking(client._get_password_reset_providers)
+
+    @mcp.tool(tags={"read", "library"}, annotations=READ_ONLY)
+    async def jellyfin_get_remote_image_providers(
+        item_id: str,
+        client=Depends(get_client),
+    ) -> RemoteImageProviderListView:
+        """GET /Items/{itemId}/RemoteImages/Providers — the remote image providers.
+
+        The served shape is the closed allowlist view
+        ``RemoteImageProviderListView``.
+        """
+        return await run_blocking(client._get_remote_image_providers, item_id)
+
+    @mcp.tool(tags={"read", "live-tv"}, annotations=READ_ONLY)
+    async def jellyfin_get_default_listing_provider(
+        client=Depends(get_client),
+    ) -> DefaultListingProviderView:
+        """GET /LiveTv/ListingProviders/Default — the default listings provider.
+
+        The endpoint also carries the provider's username and password;
+        the served shape is the allowlist view
+        ``DefaultListingProviderView``, which never keeps them.
+        """
+        return await run_blocking(client._get_default_listing_provider)
