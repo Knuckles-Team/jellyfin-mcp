@@ -1,22 +1,14 @@
 # Generated System client
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from jellyfin_mcp.api.api_client_base import ApiBase
 from jellyfin_mcp.api_views import (
-    ConfigurationPagesView,
-    DashboardConfigurationPageView,
-    NamedConfigurationView,
-    PluginConfigurationView,
     StartupConfigurationView,
     SystemConfigurationView,
-    TmdbClientConfigurationView,
-    build_configuration_pages_view,
-    build_dashboard_configuration_page_view,
-    build_named_configuration_view,
-    build_plugin_configuration_view,
     build_startup_configuration_view,
     build_system_configuration_view,
-    build_tmdb_client_configuration_view,
 )
 
 
@@ -131,19 +123,17 @@ class SystemClient(ApiBase):
         params = None
         return self.request("POST", endpoint, params=params, json_data=body)
 
-    def _get_named_configuration(self, key: str) -> NamedConfigurationView:
-        """Gets a named configuration; the section content is not served.
-
-        The section is server- and section-defined and can hold
-        credentials, so the served ``jellyfin_get_named_configuration``
-        tool confirms the read with the section name only.
-        """
+    # Row: CONN-JELLYFIN-MCP-R013 — declared destructive: the section content
+    # is server- and section-defined free-form and can hold credentials, so
+    # the read is served destructive with the real upstream content; the
+    # effect is the owner-approval gate, not a hollow receipt.
+    @destructive_operation
+    def _get_named_configuration(self, key: str) -> Any:
+        """Gets a named configuration, served destructive with real content."""
         endpoint = "/System/Configuration/{key}"
         endpoint = endpoint.replace("{key}", str(key))
         params = None
-        return build_named_configuration_view(
-            self.request("GET", endpoint, params=params), key
-        )
+        return self.request("GET", endpoint, params=params)
 
     def update_named_configuration(
         self, key: str, body: dict[str, Any] | None = None
@@ -166,39 +156,31 @@ class SystemClient(ApiBase):
         params = None
         return self.request("GET", endpoint, params=params)
 
-    def _get_dashboard_configuration_page(
-        self, name: str | None = None
-    ) -> DashboardConfigurationPageView:
-        """Gets a dashboard configuration page; the page content is not served.
-
-        Dashboard pages are dashboard- and plugin-defined and can hold
-        credentials, so the served ``jellyfin_get_dashboard_configuration_page``
-        tool serves the page name only.
-        """
+    # Row: CONN-JELLYFIN-MCP-R013 — declared destructive: dashboard pages are
+    # dashboard- and plugin-defined free-form and can hold credentials, so the
+    # read is served destructive with the real upstream content; the effect is
+    # the owner-approval gate, not a hollow receipt.
+    @destructive_operation
+    def _get_dashboard_configuration_page(self, name: str | None = None) -> Any:
+        """Gets a dashboard configuration page, destructive with real content."""
         endpoint = "/web/ConfigurationPage"
         params: dict[str, Any] = {}
         if name is not None:
             params["name"] = name
-        return build_dashboard_configuration_page_view(
-            self.request("GET", endpoint, params=params), name
-        )
+        return self.request("GET", endpoint, params=params)
 
-    def _get_configuration_pages(
-        self, enable_in_main_menu: bool | None = None
-    ) -> ConfigurationPagesView:
-        """Gets the configuration pages; the page catalogue is not served.
-
-        The catalogue is dashboard-defined, so the served
-        ``jellyfin_get_configuration_pages`` tool serves the filter it
-        answered with.
-        """
+    # Row: CONN-JELLYFIN-MCP-R013 — declared destructive: the page catalogue is
+    # dashboard-defined free-form and can hold credentials, so the read is
+    # served destructive with the real upstream content; the effect is the
+    # owner-approval gate, not a filter echo.
+    @destructive_operation
+    def _get_configuration_pages(self, enable_in_main_menu: bool | None = None) -> Any:
+        """Gets the configuration pages, destructive with real content."""
         endpoint = "/web/ConfigurationPages"
         params: dict[str, Any] = {}
         if enable_in_main_menu is not None:
             params["enableInMainMenu"] = enable_in_main_menu
-        return build_configuration_pages_view(
-            self.request("GET", endpoint, params=params), enable_in_main_menu
-        )
+        return self.request("GET", endpoint, params=params)
 
     def get_default_directory_browser(self) -> Any:
         """Get Default directory browser."""
@@ -341,19 +323,18 @@ class SystemClient(ApiBase):
         params = None
         return self.request("GET", endpoint, params=params)
 
-    def _get_plugin_configuration(self, plugin_id: str) -> PluginConfigurationView:
-        """Gets plugin configuration; the plugin content is not served.
-
-        A plugin's configuration is plugin-defined free-form and can hold
-        credentials, so the served ``jellyfin_get_plugin_configuration``
-        tool confirms the plugin answers with the plugin id only.
-        """
+    # Row: CONN-JELLYFIN-MCP-R013 — declared destructive: a plugin's
+    # configuration is plugin-defined free-form and can hold credentials (an
+    # API key, a shared secret), so the read is served destructive with the
+    # real upstream content; the effect is the owner-approval gate, not a
+    # hollow receipt.
+    @destructive_operation
+    def _get_plugin_configuration(self, plugin_id: str) -> Any:
+        """Gets plugin configuration, served destructive with real content."""
         endpoint = "/Plugins/{pluginId}/Configuration"
         endpoint = endpoint.replace("{pluginId}", str(plugin_id))
         params = None
-        return build_plugin_configuration_view(
-            self.request("GET", endpoint, params=params), plugin_id
-        )
+        return self.request("GET", endpoint, params=params)
 
     def update_plugin_configuration(self, plugin_id: str) -> Any:
         """Updates plugin configuration."""
@@ -503,18 +484,16 @@ class SystemClient(ApiBase):
         params = None
         return self.request("POST", endpoint, params=params)
 
-    def _tmdb_client_configuration(self) -> TmdbClientConfigurationView:
-        """Gets the TMDb image configuration; the options are not served.
-
-        The option content is server-defined and can hold credentials, so
-        the served ``jellyfin_tmdb_client_configuration`` tool serves the
-        provider identity only.
-        """
+    # Row: CONN-JELLYFIN-MCP-R013 — declared destructive: the TMDb client
+    # option content is server-defined and can hold credentials, so the read
+    # is served destructive with the real upstream content; the effect is the
+    # owner-approval gate, not a hollow receipt.
+    @destructive_operation
+    def _tmdb_client_configuration(self) -> Any:
+        """Gets the TMDb client configuration, destructive with real content."""
         endpoint = "/Tmdb/ClientConfiguration"
         params = None
-        return build_tmdb_client_configuration_view(
-            self.request("GET", endpoint, params=params)
-        )
+        return self.request("GET", endpoint, params=params)
 
     def update_user_configuration(
         self, user_id: str | None = None, body: dict[str, Any] | None = None

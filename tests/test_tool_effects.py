@@ -15,21 +15,21 @@ EFFECTS: dict[str, tuple[str, str]] = {
     "jellyfin_find_user": ("read", "find_user"),
     "jellyfin_get_auth_providers": ("read", "_get_auth_providers"),
     "jellyfin_get_configuration": ("read", "_get_configuration"),
-    "jellyfin_get_configuration_pages": ("read", "_get_configuration_pages"),
+    "jellyfin_get_configuration_pages": ("write", "_get_configuration_pages"),
     "jellyfin_get_dashboard_configuration_page": (
-        "read",
+        "write",
         "_get_dashboard_configuration_page",
     ),
     "jellyfin_get_default_listing_provider": (
         "read",
         "_get_default_listing_provider",
     ),
-    "jellyfin_get_named_configuration": ("read", "_get_named_configuration"),
+    "jellyfin_get_named_configuration": ("write", "_get_named_configuration"),
     "jellyfin_get_password_reset_providers": (
         "write",
         "_get_password_reset_providers",
     ),
-    "jellyfin_get_plugin_configuration": ("read", "_get_plugin_configuration"),
+    "jellyfin_get_plugin_configuration": ("write", "_get_plugin_configuration"),
     "jellyfin_get_remote_image_providers": ("read", "_get_remote_image_providers"),
     "jellyfin_get_sso_providers": ("read", "_get_sso_providers"),
     "jellyfin_get_startup_configuration": ("read", "_get_startup_configuration"),
@@ -38,7 +38,7 @@ EFFECTS: dict[str, tuple[str, str]] = {
     "jellyfin_sso_link_user": ("write", "sso_link_user"),
     "jellyfin_sso_list_providers": ("read", "_sso_list_providers"),
     "jellyfin_sso_unlink_user": ("write", "sso_unlink_user"),
-    "jellyfin_tmdb_client_configuration": ("read", "_tmdb_client_configuration"),
+    "jellyfin_tmdb_client_configuration": ("write", "_tmdb_client_configuration"),
 }
 
 

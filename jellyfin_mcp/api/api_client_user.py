@@ -234,11 +234,12 @@ class UserClient(ApiBase):
         return self.request("GET", endpoint, params=params)
 
     def _get_auth_providers(self) -> AuthProviderListView:
-        """Get all auth providers, scalar names only.
+        """Get all auth providers, each with the name and id the endpoint serves.
 
-        A structured descriptor from this endpoint is server-defined and
-        can hold credentials, so the served ``jellyfin_get_auth_providers``
-        tool drops it, never passes it through.
+        The endpoint serves fixed NameIdPair rows (CONN-JELLYFIN-MCP-R013):
+        the closed view picks the row's real fixed non-secret fields, so
+        nothing the endpoint serves is dropped and no free-form field can
+        enter the served shape.
         """
         endpoint = "/Auth/Providers"
         params = None

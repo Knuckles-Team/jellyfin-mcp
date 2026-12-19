@@ -1,5 +1,5 @@
-# Hand-served closed reads: the credential-capable reads served with named,
-# allowlisted output views.
+# Hand-served credential-capable reads: the closed fixed-field views and the
+# destructive real-content reads.
 #
 # Why hand-served: scion-sdk 0.17.1 derives a generated operation tool's
 # output schema from plain-JSON return hints only; a client method that
@@ -10,6 +10,12 @@
 # model as its return type, so the served output_schema carries the
 # model's properties. scion-sdk 0.18 serves the model hint itself; the
 # fleet moves to it at landing.
+#
+# Row CONN-JELLYFIN-MCP-R013 (no hollow models): a read whose content is
+# free-form or can hold credentials is served here DESTRUCTIVE with the
+# real upstream content behind the owner-approval gate — never narrowed to
+# an id or a name, which would delete the tool's function. A read whose
+# content is fixed and known keeps its closed allowlist view.
 
 from typing import Any
 
@@ -19,23 +25,20 @@ from scion_sdk.mcp.concurrency import run_blocking
 
 from jellyfin_mcp.api_views import (
     AuthProviderListView,
-    ConfigurationPagesView,
-    DashboardConfigurationPageView,
     DefaultListingProviderView,
-    NamedConfigurationView,
-    PluginConfigurationView,
     RemoteImageProviderListView,
     SsoProviderListView,
     SsoProvidersView,
     StartupConfigurationView,
     SystemConfigurationView,
-    TmdbClientConfigurationView,
 )
 from jellyfin_mcp.auth import get_client, get_sso_client
 
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False}
-# The effect-check write-token rule serves jellyfin_get_password_reset_providers
-# only with a destructive declaration (the tool name carries "reset").
+# The destructive effect of the credential-capable free-form reads
+# (CONN-JELLYFIN-MCP-R013) and of jellyfin_get_password_reset_providers:
+# the owner-approval gate. The reads carry no write token in their names,
+# so the served declaration is what carries the effect.
 DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True}
 
 
@@ -76,54 +79,59 @@ def register_closed_read_views(mcp: FastMCP) -> None:
         """
         return await run_blocking(client._get_configuration)
 
-    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    @mcp.tool(tags={"write", "config"}, annotations=DESTRUCTIVE)
     async def jellyfin_get_named_configuration(
         key: str,
         client=Depends(get_client),
-    ) -> NamedConfigurationView:
+    ) -> Any:
         """GET /System/Configuration/{key} — a named configuration.
 
-        The section content is server- and section-defined and can hold
-        credentials, so the served shape is the read receipt
-        ``NamedConfigurationView``: the section name only.
+        Served destructive (CONN-JELLYFIN-MCP-R013): the section content is
+        server- and section-defined free-form and can hold credentials, so
+        the tool returns the real upstream content; the destructive effect
+        is the owner-approval gate.
         """
         return await run_blocking(client._get_named_configuration, key)
 
-    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    @mcp.tool(tags={"write", "config"}, annotations=DESTRUCTIVE)
     async def jellyfin_get_dashboard_configuration_page(
         name: str | None = None,
         client=Depends(get_client),
-    ) -> DashboardConfigurationPageView:
+    ) -> Any:
         """GET /web/ConfigurationPage — a dashboard configuration page.
 
-        Dashboard pages are dashboard- and plugin-defined and can hold
-        credentials, so the served shape is the read receipt
-        ``DashboardConfigurationPageView``: the page name only.
+        Served destructive (CONN-JELLYFIN-MCP-R013): dashboard pages are
+        dashboard- and plugin-defined free-form and can hold credentials, so
+        the tool returns the real upstream content; the destructive effect
+        is the owner-approval gate.
         """
         return await run_blocking(client._get_dashboard_configuration_page, name)
 
-    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    @mcp.tool(tags={"write", "config"}, annotations=DESTRUCTIVE)
     async def jellyfin_get_configuration_pages(
         enable_in_main_menu: bool | None = None,
         client=Depends(get_client),
-    ) -> ConfigurationPagesView:
+    ) -> Any:
         """GET /web/ConfigurationPages — the configuration pages.
 
-        The catalogue is dashboard-defined, so the served shape is the
-        read receipt ``ConfigurationPagesView``: the filter answered.
+        Served destructive (CONN-JELLYFIN-MCP-R013): the page catalogue is
+        dashboard-defined free-form and can hold credentials, so the tool
+        returns the real upstream content; the destructive effect is the
+        owner-approval gate.
         """
         return await run_blocking(client._get_configuration_pages, enable_in_main_menu)
 
-    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    @mcp.tool(tags={"write", "config"}, annotations=DESTRUCTIVE)
     async def jellyfin_get_plugin_configuration(
         plugin_id: str,
         client=Depends(get_client),
-    ) -> PluginConfigurationView:
+    ) -> Any:
         """GET /Plugins/{pluginId}/Configuration — a plugin's configuration.
 
-        A plugin's configuration is plugin-defined free-form and can hold
-        credentials, so the served shape is the read receipt
-        ``PluginConfigurationView``: the plugin id only.
+        Served destructive (CONN-JELLYFIN-MCP-R013): a plugin's configuration
+        is plugin-defined free-form and can hold credentials (an API key, a
+        shared secret), so the tool returns the real upstream content; the
+        destructive effect is the owner-approval gate.
         """
         return await run_blocking(client._get_plugin_configuration, plugin_id)
 
@@ -138,15 +146,16 @@ def register_closed_read_views(mcp: FastMCP) -> None:
         """
         return await run_blocking(client._get_startup_configuration)
 
-    @mcp.tool(tags={"read", "config"}, annotations=READ_ONLY)
+    @mcp.tool(tags={"write", "config"}, annotations=DESTRUCTIVE)
     async def jellyfin_tmdb_client_configuration(
         client=Depends(get_client),
-    ) -> TmdbClientConfigurationView:
+    ) -> Any:
         """GET /Tmdb/ClientConfiguration — the TMDb client configuration.
 
-        The option content is server-defined and can hold credentials, so
-        the served shape is the read receipt
-        ``TmdbClientConfigurationView``.
+        Served destructive (CONN-JELLYFIN-MCP-R013): the option content is
+        server-defined and can hold credentials, so the tool returns the
+        real upstream content; the destructive effect is the owner-approval
+        gate.
         """
         return await run_blocking(client._tmdb_client_configuration)
 
@@ -154,11 +163,11 @@ def register_closed_read_views(mcp: FastMCP) -> None:
     async def jellyfin_get_auth_providers(
         client=Depends(get_client),
     ) -> AuthProviderListView:
-        """GET /Auth/Providers — the authentication provider names.
+        """GET /Auth/Providers — the authentication providers.
 
-        Only scalar provider names are served; a structured descriptor
-        from this endpoint is server-defined and can hold credentials, so
-        it is dropped, never passed through.
+        The endpoint serves fixed NameIdPair rows; the served shape is the
+        closed view of the rows' real fixed non-secret fields (name and id),
+        so nothing the endpoint serves is dropped (CONN-JELLYFIN-MCP-R013).
         """
         return await run_blocking(client._get_auth_providers)
 

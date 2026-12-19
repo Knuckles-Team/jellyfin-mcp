@@ -1,10 +1,14 @@
 # Closed, allowlisted response views for the credential-capable reads.
 #
-# Coordinator rule (lane oc-uc-jellyfin-fix): a tool that returns
-# configuration capable of holding credentials returns a NAMED response
-# model with an ALLOWLIST of fields — built by picking those fields from
-# the upstream dict, never by dropping some — so a new upstream field
-# cannot leak through a denylist helper.
+# Coordinator rule (no hollow models): an allowlist model is ONLY for fixed,
+# known, NON-secret fields. A read whose content is free-form or can hold
+# credentials is served DESTRUCTIVE with its real content behind the
+# owner-approval gate (row CONN-JELLYFIN-MCP-R013) — narrowing it to an id
+# or a name would delete the tool's function. A read whose content is fixed
+# and known keeps a NAMED response model with an ALLOWLIST of its real
+# fixed non-secret fields — built by picking those fields from the upstream
+# dict, never by dropping some — so a new upstream field cannot leak through
+# a denylist helper.
 #
 # The kept fields' wire values are the upstream values unchanged; the
 # model field names are this connector's snake_case contract.
@@ -113,72 +117,25 @@ class StartupConfigurationView(BaseModel):
     preferred_metadata_language: str | None = None
 
 
-class NamedConfigurationView(BaseModel):
-    """The requested configuration section by name.
-
-    The section content is server- and section-defined and can hold
-    credentials, so the allowlist keeps no content field: the read
-    confirms the server answers for the named section and serves its
-    name only.
-    """
-
-    section_name: str
-
-
-class DashboardConfigurationPageView(BaseModel):
-    """The requested dashboard configuration page by name.
-
-    Dashboard configuration pages are dashboard- and plugin-defined and
-    can hold credentials, so the allowlist keeps no content field.
-    """
-
-    page_name: str | None = None
-
-
-class ConfigurationPagesView(BaseModel):
-    """The configuration-page query this read answered.
-
-    The page catalogue is dashboard-defined, so the allowlist keeps no
-    content field: the read serves the filter it answered with.
-    """
-
-    main_menu_only: bool = False
-
-
-class PluginConfigurationView(BaseModel):
-    """The requested plugin's configuration by plugin id.
-
-    A plugin's configuration is plugin-defined free-form and can hold
-    credentials (an API key, a shared secret), so the allowlist keeps no
-    content field: the read confirms the plugin answers and serves the
-    plugin id only.
-    """
-
-    plugin_id: str
-
-
-class TmdbClientConfigurationView(BaseModel):
-    """The TMDb image provider whose client configuration was read.
-
-    The option content is server-defined and can hold credentials, so
-    the allowlist keeps no content field.
-    """
-
-    provider_name: str = "tmdb"
-
-
 # --- Provider-list reads ---------------------------------------------------
 
 
-class AuthProviderListView(BaseModel):
-    """The authentication provider names.
+class AuthProviderView(BaseModel):
+    """One authentication provider: the name and id the endpoint serves.
 
-    Only scalar provider names are served; a structured descriptor from
-    this endpoint is server-defined and can hold credentials, so it is
-    dropped, never passed through.
+    The endpoint serves fixed NameIdPair rows; the two fields are the row's
+    real fixed non-secret fields, picked from the upstream row, so nothing
+    the endpoint serves is dropped and no free-form field can enter.
     """
 
-    providers: list[str] = Field(default_factory=list)
+    name: str | None = None
+    id: str | None = None
+
+
+class AuthProviderListView(BaseModel):
+    """The authentication providers, each with its name and id."""
+
+    providers: list[AuthProviderView] = Field(default_factory=list)
 
 
 class RemoteImageProviderView(BaseModel):
@@ -234,43 +191,16 @@ def build_startup_configuration_view(raw: Any) -> StartupConfigurationView:
     )
 
 
-def build_named_configuration_view(raw: Any, key: str) -> NamedConfigurationView:
-    """The named-section read receipt; the section content is not served."""
-    return NamedConfigurationView(section_name=str(key))
-
-
-def build_dashboard_configuration_page_view(
-    raw: Any, name: str | None
-) -> DashboardConfigurationPageView:
-    """The dashboard-page read receipt; the page content is not served."""
-    return DashboardConfigurationPageView(page_name=None if name is None else str(name))
-
-
-def build_configuration_pages_view(
-    raw: Any, enable_in_main_menu: bool | None
-) -> ConfigurationPagesView:
-    """The configuration-page read receipt; the page content is not served."""
-    return ConfigurationPagesView(main_menu_only=bool(enable_in_main_menu))
-
-
-def build_plugin_configuration_view(
-    raw: Any, plugin_id: str
-) -> PluginConfigurationView:
-    """The plugin-configuration read receipt; the plugin content is not served."""
-    return PluginConfigurationView(plugin_id=str(plugin_id))
-
-
-def build_tmdb_client_configuration_view(raw: Any) -> TmdbClientConfigurationView:
-    """The TMDb client-configuration read receipt; the options are not served."""
-    return TmdbClientConfigurationView()
-
-
 def build_auth_provider_list_view(raw: Any) -> AuthProviderListView:
-    """The upstream provider list, scalar names only."""
+    """The upstream provider rows, each picked by field."""
     items = raw if isinstance(raw, list) else []
-    return AuthProviderListView(
-        providers=[name for name in items if isinstance(name, str)]
-    )
+    providers: list[AuthProviderView] = []
+    for item in items:
+        if isinstance(item, dict):
+            providers.append(AuthProviderView(name=item.get("Name"), id=item.get("Id")))
+        elif isinstance(item, str):
+            providers.append(AuthProviderView(name=item))
+    return AuthProviderListView(providers=providers)
 
 
 def build_remote_image_provider_list_view(
