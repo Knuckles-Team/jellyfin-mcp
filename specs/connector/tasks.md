@@ -17,3 +17,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T011 [US2] CONN-JELLYFIN-MCP-R010 Single sign-on canonical links and provider config, secret never returned.
 - [x] T012 [US2] CONN-JELLYFIN-MCP-R011 Match a wanted song list against the audio library.
 - [x] T013 [US2] CONN-JELLYFIN-MCP-R012 Reconcile an ordered playlist, idempotently.
+- [ ] T014 [US1] CONN-JELLYFIN-MCP-R013 Serve the credential-capable reads destructive with real content or closed fixed-field views, and bind the tests.
