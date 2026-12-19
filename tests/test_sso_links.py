@@ -91,7 +91,7 @@ def test_links_are_idempotent_and_the_secret_never_leaves() -> None:
     recorded = closed_reads.get_sso_client
     closed_reads.get_sso_client = lambda: sso
     try:
-        closed_reads.register_closed_read_tools(mcp)
+        closed_reads.register_closed_read_views(mcp)
     finally:
         closed_reads.get_sso_client = recorded
 

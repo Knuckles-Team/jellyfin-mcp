@@ -9,7 +9,7 @@ from scion_sdk.connector import Connector
 from jellyfin_mcp.api.api_client_sso import SsoClient
 from jellyfin_mcp.api_client import Api
 from jellyfin_mcp.auth import get_client, get_sso_client
-from jellyfin_mcp.closed_reads import register_closed_read_tools
+from jellyfin_mcp.closed_reads import register_closed_read_views
 from jellyfin_mcp.connector_contracts import validate_composites
 
 #: Operations the SDK refuses to serve unless they declare the owner-approval
@@ -36,7 +36,7 @@ connector = Connector(
             "get_client": get_sso_client,
         },
     ),
-    verbose_register=register_closed_read_tools,
+    verbose_register=register_closed_read_views,
     tools="jellyfin_mcp.mcp_server",
     instructions="jellyfin-mcp MCP Server — one tool per API operation.",
 )

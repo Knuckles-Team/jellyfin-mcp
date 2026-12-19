@@ -39,7 +39,7 @@ READ_ONLY = {"readOnlyHint": True, "destructiveHint": False}
 DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True}
 
 
-def register_closed_read_tools(mcp: FastMCP) -> None:
+def register_closed_read_views(mcp: FastMCP) -> None:
     """Register the credential-capable reads with their closed views."""
 
     @mcp.tool(tags={"sso", "read"}, annotations=READ_ONLY)
