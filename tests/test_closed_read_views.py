@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
+from jellyfin_mcp.api_client import Api
 from jellyfin_mcp.api_views import (
     AuthProviderListView,
     AuthProviderView,
@@ -45,6 +46,25 @@ EXTRA_FIELDS = {
 }
 
 FORBIDDEN_FIELD_WORDS = ("secret", "token", "password", "key")
+
+
+class RecordedJellyfin(Api):
+    """The Jellyfin server as a recorded fixture: content behind request()."""
+
+    def __init__(self, payloads: dict):
+        self.payloads = payloads
+        self.calls: list[tuple[str, str]] = []
+
+    def request(
+        self,
+        method: str,
+        endpoint: str,
+        params: dict | None = None,
+        data: dict | None = None,
+        json_data: dict | None = None,
+    ):
+        self.calls.append((method, endpoint))
+        return self.payloads[endpoint]
 
 
 def _provider_fixture() -> dict:
@@ -319,7 +339,6 @@ def test_destructive_config_reads_return_the_real_upstream_content() -> None:
     """
     from fastmcp import Client, FastMCP
 
-    from jellyfin_mcp.api_client import Api
     from jellyfin_mcp.closed_reads import register_closed_read_views
 
     # The secret-named field's value is minted at run time, never a fixture
@@ -352,24 +371,7 @@ def test_destructive_config_reads_return_the_real_upstream_content() -> None:
         },
     }
 
-    class RecordedJellyfin(Api):
-        """The Jellyfin server as a recorded fixture: content behind request()."""
-
-        def __init__(self):
-            self.calls: list[tuple[str, str]] = []
-
-        def request(
-            self,
-            method: str,
-            endpoint: str,
-            params: dict | None = None,
-            data: dict | None = None,
-            json_data: dict | None = None,
-        ):
-            self.calls.append((method, endpoint))
-            return payloads[endpoint]
-
-    server = RecordedJellyfin()
+    server = RecordedJellyfin(payloads)
     mcp = FastMCP("jellyfin-hollow-under-test")
     # The destructive reads are hand-served; their client dependency is the
     # recorded server for this test.
