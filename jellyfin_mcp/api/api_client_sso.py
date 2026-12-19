@@ -6,6 +6,12 @@ from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.destructive import destructive_operation
 
 from jellyfin_mcp.api.api_client_base import ApiBase
+from jellyfin_mcp.api_views import (
+    SsoProviderListView,
+    SsoProvidersView,
+    build_sso_provider_list_view,
+    build_sso_providers_view,
+)
 from jellyfin_mcp.connector_contracts import composite
 
 
@@ -16,21 +22,6 @@ def _plugin_absent(exc: requests.HTTPError) -> RefusalError | None:
             "SSO_PLUGIN_ABSENT", "the single sign-on plugin is not installed"
         )
     return None
-
-
-def _public_config(config: dict[str, Any]) -> dict[str, Any]:
-    """One provider config with the client secret removed (CONN-JELLYFIN-MCP-R010)."""
-    return {
-        "endpoint": config.get("OidEndpoint"),
-        "enabled": bool(config.get("Enabled", False)),
-        "role_claim": config.get("RoleClaim"),
-        "roles": [str(role) for role in config.get("Roles") or []],
-        "admin_roles": [str(role) for role in config.get("AdminRoles") or []],
-        "canonical_links": {
-            str(name): str(user_id)
-            for name, user_id in (config.get("CanonicalLinks") or {}).items()
-        },
-    }
 
 
 class SsoClient:
@@ -68,12 +59,14 @@ class SsoClient:
             raise
         return True
 
-    def get_sso_providers(self) -> dict[str, Any]:
-        """GET /sso/OID/Get — the providers, each with the client secret removed."""
-        return {
-            provider: _public_config(config)
-            for provider, config in sorted(self._configs().items())
-        }
+    def _get_sso_providers(self) -> SsoProvidersView:
+        """GET /sso/OID/Get — the providers, each with the client secret removed.
+
+        The served ``jellyfin_get_sso_providers`` tool returns this closed
+        allowlist view (CONN-JELLYFIN-MCP-R010): the fields are picked from
+        the upstream config, so a new upstream field cannot leak through.
+        """
+        return build_sso_providers_view(self._configs())
 
     # Row: CONN-JELLYFIN-MCP-R010 — declared destructive: the effect is the
     # owner-approval gate until scion-sdk 0.18.1 replaces it with
@@ -92,19 +85,13 @@ class SsoClient:
             raise
 
     @composite
-    def sso_list_providers(self) -> dict[str, Any]:
+    def _sso_list_providers(self) -> SsoProviderListView:
         """GET /sso/OID/Get — read the single sign-on providers.
 
-        Each provider is returned with the client secret removed.
+        Each provider is returned with the client secret removed, as a
+        closed allowlist row (CONN-JELLYFIN-MCP-R010).
         """
-        providers = self.get_sso_providers()
-        return {
-            "providers": [
-                {"provider": provider, **public}
-                for provider, public in providers.items()
-            ],
-            "count": len(providers),
-        }
+        return build_sso_provider_list_view(self._configs())
 
     @composite
     # Row: CONN-JELLYFIN-MCP-R010 — declared destructive: the effect is the
@@ -126,13 +113,13 @@ class SsoClient:
         provider = provider.strip()
         external_username = external_username.strip()
         user_id = str(user_id).strip()
-        providers = self.get_sso_providers()
-        if provider not in providers:
+        views = self._get_sso_providers().providers
+        if provider not in views:
             raise RefusalError(
                 "SSO_PROVIDER_UNKNOWN",
                 f"the server holds no provider named {provider}",
             )
-        held = providers[provider]["canonical_links"].get(external_username)
+        held = views[provider].canonical_links.get(external_username)
         if held is not None and held != user_id:
             raise RefusalError(
                 "SSO_LINK_CONFLICT",
@@ -184,13 +171,13 @@ class SsoClient:
         provider = provider.strip()
         external_username = external_username.strip()
         user_id = str(user_id).strip()
-        providers = self.get_sso_providers()
-        if provider not in providers:
+        views = self._get_sso_providers().providers
+        if provider not in views:
             raise RefusalError(
                 "SSO_PROVIDER_UNKNOWN",
                 f"the server holds no provider named {provider}",
             )
-        held = providers[provider]["canonical_links"].get(external_username)
+        held = views[provider].canonical_links.get(external_username)
         if held is not None and held != user_id:
             raise RefusalError(
                 "SSO_LINK_CONFLICT",

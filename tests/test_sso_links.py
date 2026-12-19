@@ -78,13 +78,22 @@ def test_links_are_idempotent_and_the_secret_never_leaves() -> None:
     repeat call changes nothing, and each typed refusal of the row fires.
     """
     from fastmcp import Client, FastMCP
-
     from scion_sdk.mcp.method_tools import register_method_tools
+
+    import jellyfin_mcp.closed_reads as closed_reads
 
     server = RecordedJellyfin()
     sso = SsoClient(server)
     mcp = FastMCP("jellyfin-under-test")
     register_method_tools(mcp, SsoClient, lambda: sso, prefix="jellyfin")
+    # The closed SSO reads are hand-served; their client dependency is the
+    # recorded server for this test.
+    recorded = closed_reads.get_sso_client
+    closed_reads.get_sso_client = lambda: sso
+    try:
+        closed_reads.register_closed_read_tools(mcp)
+    finally:
+        closed_reads.get_sso_client = recorded
 
     async def call(tool: str, arguments: dict):
         async with Client(mcp) as client:
@@ -139,7 +148,13 @@ def test_links_are_idempotent_and_the_secret_never_leaves() -> None:
     assert server.providers["Authentik"]["Roles"] == ["jellyfin"]
     assert len(server.writes) == 1
     # The audit record carries the provider name and the two ids only.
-    assert set(linked) == {"provider", "external_username", "user_id", "changed", "message"}
+    assert set(linked) == {
+        "provider",
+        "external_username",
+        "user_id",
+        "changed",
+        "message",
+    }
     assert "example-oid-fixture" not in str(linked)
 
     # A repeat call with the same arguments changes nothing and says so.
@@ -210,7 +225,7 @@ def test_links_are_idempotent_and_the_secret_never_leaves() -> None:
     absent = RecordedJellyfin()
     absent.plugin_present = False
     with pytest.raises(RefusalError) as plugin:
-        SsoClient(absent).sso_list_providers()
+        SsoClient(absent)._sso_list_providers()
     assert plugin.value.reason == "SSO_PLUGIN_ABSENT"
 
     with pytest.raises(RefusalError) as unknown_provider:

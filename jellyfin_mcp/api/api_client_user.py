@@ -657,14 +657,14 @@ class UserClient(ApiBase):
         the read is skipped rather than refused.
         """
         try:
-            configs = SsoClient(self).get_sso_providers()
+            configs = SsoClient(self)._get_sso_providers()
         except RefusalError as exc:
             if exc.reason == "SSO_PLUGIN_ABSENT":
                 return set()
             raise
         held: set[str] = set()
-        for public in configs.values():
-            for name, user_id in public["canonical_links"].items():
+        for view in configs.providers.values():
+            for name, user_id in view.canonical_links.items():
                 if name == external_username:
                     held.add(user_id)
         return held

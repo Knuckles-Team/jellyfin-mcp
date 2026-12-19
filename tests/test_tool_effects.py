@@ -13,11 +13,11 @@ EFFECTS: dict[str, tuple[str, str]] = {
     "jellyfin_add_sso_provider_config": ("write", "add_sso_provider_config"),
     "jellyfin_ensure_user": ("write", "ensure_user"),
     "jellyfin_find_user": ("read", "find_user"),
-    "jellyfin_get_sso_providers": ("read", "get_sso_providers"),
+    "jellyfin_get_sso_providers": ("read", "_get_sso_providers"),
     "jellyfin_match_songs": ("read", "match_songs"),
     "jellyfin_reconcile_playlist": ("write", "reconcile_playlist"),
     "jellyfin_sso_link_user": ("write", "sso_link_user"),
-    "jellyfin_sso_list_providers": ("read", "sso_list_providers"),
+    "jellyfin_sso_list_providers": ("read", "_sso_list_providers"),
     "jellyfin_sso_unlink_user": ("write", "sso_unlink_user"),
 }
 
