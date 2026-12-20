@@ -1,0 +1,13 @@
+ok   CONN-JELLYFIN-MCP-R010 test_sso_views_are_closed_allowlists
+ok   CONN-JELLYFIN-MCP-R010 test_sso_reads_serve_closed_named_views
+ok   CONN-JELLYFIN-MCP-R003 test_config_views_are_closed_allowlists
+ok   CONN-JELLYFIN-MCP-R003 test_config_reads_serve_closed_named_views
+ok   CONN-JELLYFIN-MCP-R013 test_destructive_config_reads_return_the_real_upstream_content
+ok   CONN-JELLYFIN-MCP-R003.1 test_composites_are_declared_and_none_is_a_router
+ok   CONN-JELLYFIN-MCP-R012 test_reconcile_is_idempotent_ordered_and_refuses_non_audio
+ok   CONN-JELLYFIN-MCP-R011 test_matches_are_deterministic_and_near_ties_are_ambiguous
+ok   CONN-JELLYFIN-MCP-R010 test_links_are_idempotent_and_the_secret_never_leaves
+ok   CONN-JELLYFIN-MCP-R003.1 test_every_touched_tool_serves_its_declared_effect
+ok   CONN-JELLYFIN-MCP-R008 test_ensure_user_is_idempotent_least_privilege_and_credential_free
+ok   CONN-JELLYFIN-MCP-R009 test_find_user_by_name_and_by_link_and_refuses_email
+bindings: 12 checked, 0 failed

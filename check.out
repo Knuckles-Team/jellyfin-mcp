@@ -1,0 +1,9 @@
+CONN-JELLYFIN-MCP-R003: VERIFIED ['tests/test_closed_read_views.py:193', 'tests/test_closed_read_views.py:194', 'tests/test_closed_read_views.py:293', 'tests/test_closed_read_views.py:294', 'tests/test_composite_tools.py:19']
+CONN-JELLYFIN-MCP-R003.1: VERIFIED ['tests/test_composite_tools.py:19', 'tests/test_composite_tools.py:20', 'tests/test_tool_effects.py:45', 'tests/test_tool_effects.py:46']
+CONN-JELLYFIN-MCP-R008: VERIFIED ['tests/test_user_provisioning.py:85', 'tests/test_user_provisioning.py:86']
+CONN-JELLYFIN-MCP-R009: VERIFIED ['tests/test_user_provisioning.py:193', 'tests/test_user_provisioning.py:194']
+CONN-JELLYFIN-MCP-R010: VERIFIED ['tests/test_closed_read_views.py:136', 'tests/test_closed_read_views.py:137', 'tests/test_closed_read_views.py:87', 'tests/test_closed_read_views.py:88', 'tests/test_sso_links.py:72']
+CONN-JELLYFIN-MCP-R011: VERIFIED ['tests/test_song_match.py:89', 'tests/test_song_match.py:90']
+CONN-JELLYFIN-MCP-R012: VERIFIED ['tests/test_playlist_reconcile.py:97', 'tests/test_playlist_reconcile.py:98']
+CONN-JELLYFIN-MCP-R013: VERIFIED ['tests/test_closed_read_views.py:329', 'tests/test_closed_read_views.py:330']
+ALL VERIFIED
