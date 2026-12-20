@@ -56,6 +56,7 @@
       "jellyfin_play",
       "jellyfin_post_capabilities",
       "jellyfin_post_full_capabilities",
+      "jellyfin_reconcile_playlist",
       "jellyfin_remove_user_from_session",
       "jellyfin_report_playback_progress",
       "jellyfin_report_playback_start",

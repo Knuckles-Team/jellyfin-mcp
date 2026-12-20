@@ -526,6 +526,7 @@ When query strings or parameters are provided, an LLM-free **Knowledge Graph res
         "ENABLE_DELEGATION": "False",
         "JELLYFIN_API_KEY": "your_jellyfin_api_key_here",
         "JELLYFIN_AUDIENCE": "https://jellyfin.example.com",
+        "JELLYFIN_DEFAULT_LIBRARIES": "Music,Movies",
         "JELLYFIN_PASSWORD": "your_jellyfin_password_here",
         "JELLYFIN_URL": "http://localhost:8096",
         "JELLYFIN_USERNAME": "admin",
@@ -566,6 +567,7 @@ own runtime secret boundary.
         "ENABLE_DELEGATION": "False",
         "JELLYFIN_API_KEY": "your_jellyfin_api_key_here",
         "JELLYFIN_AUDIENCE": "https://jellyfin.example.com",
+        "JELLYFIN_DEFAULT_LIBRARIES": "Music,Movies",
         "JELLYFIN_PASSWORD": "your_jellyfin_password_here",
         "JELLYFIN_URL": "http://localhost:8096",
         "JELLYFIN_USERNAME": "admin",
@@ -769,6 +771,7 @@ Built directly upon the enterprise-ready [`scion-sdk`](https://github.com/Knuckl
 | `ENABLE_DELEGATION` | `False` |  |
 | `DELEGATED_SCOPES` | `api` |  |
 | `JELLYFIN_AUDIENCE` | `https://jellyfin.example.com` |  |
+| `JELLYFIN_DEFAULT_LIBRARIES` | `Music,Movies` | Default libraries jellyfin_ensure_user grants when the call names none (comma-separated library names; nothing here means no library) |
 | `OIDC_TOKEN_ENDPOINT` | secret-injected |  |
 | `OIDC_CLIENT_ID` | `your-oidc-client-id` |  |
 | `OIDC_CLIENT_SECRET` | secret-injected |  |
@@ -793,7 +796,7 @@ Built directly upon the enterprise-ready [`scion-sdk`](https://github.com/Knuckl
 | `MODEL_ID` | `gpt-4o` | Model id for the agent |
 | `ENABLE_WEB_UI` | `True` | Serve the AG-UI web interface |
 
-_27 package + 15 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
+_28 package + 15 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
 <!-- ENV-VARS-TABLE:END -->
 
 
@@ -806,6 +809,7 @@ Every variable the server reads, grouped by purpose.
 | `JELLYFIN_API_KEY` | Jellyfin API key | — |
 | `JELLYFIN_USERNAME` | Username for the credential login flow | — |
 | `JELLYFIN_PASSWORD` | Password for the credential login flow | — |
+| `JELLYFIN_DEFAULT_LIBRARIES` | Default libraries `jellyfin_ensure_user` grants when the call names none (comma-separated; nothing means no library) | — |
 | `JELLYFIN_TLS_PROFILE` | Named TLS profile for private PKI, mTLS, or proxy policy | — |
 | `JELLYFIN_TLS_PROFILE_REF` | Secret reference containing the TLS profile | — |
 | `AUTH_TYPE` | Auth flow: `apiKey`, `credentials`, or `delegated` (OIDC) | `apiKey` |

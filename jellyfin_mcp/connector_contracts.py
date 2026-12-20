@@ -1,5 +1,10 @@
 """Surface contracts: tool use, links, data locations and business roles."""
 
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from typing import Any
+
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.surface_contracts import (
     BusinessRole,
     DataLocation,
@@ -55,6 +60,25 @@ CONTRACTS = (
                     ),
                     Refusal(
                         "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_match_songs",
+                params=("songs", "match_threshold", "margin", "floor"),
+                result=("lines", "count"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal("SONG_LIST_EMPTY", "the song list is empty"),
+                    Refusal("SONG_LINE_INVALID", "a song line carries no title"),
+                    Refusal(
+                        "THRESHOLD_INVALID",
+                        "a threshold is outside the unit range or out of order",
                     ),
                 ),
             ),
@@ -207,6 +231,32 @@ CONTRACTS = (
                     ),
                     Refusal(
                         "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_reconcile_playlist",
+                params=("playlist_name", "lines", "remove_others"),
+                result=("playlist_id", "created", "changed", "lines"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal("PLAYLIST_NAME_INVALID", "the playlist name is empty"),
+                    Refusal("ITEM_NOT_AUDIO", "a wanted item is not audio"),
+                    Refusal(
+                        "ITEM_UNKNOWN", "the server holds no item with the given id"
+                    ),
+                    Refusal(
+                        "PLAYLIST_AMBIGUOUS",
+                        "several playlists carry the requested name",
                     ),
                 ),
             ),
@@ -605,6 +655,36 @@ CONTRACTS = (
     ToolUseContract(
         "jellyfin-create-user",
         (
+            ToolStep(
+                "jellyfin_ensure_user",
+                params=("name", "libraries", "disabled"),
+                result=("user_id", "created", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal("USER_NAME_INVALID", "the user name is empty"),
+                    Refusal(
+                        "LIBRARY_UNKNOWN",
+                        "the server holds no library with the given name",
+                    ),
+                    Refusal(
+                        "USER_EXISTS_ADMIN",
+                        "the user exists as an administrator and is never changed",
+                    ),
+                    Refusal(
+                        "ADMIN_REFUSED",
+                        "the server refused the administrator operation",
+                    ),
+                ),
+            ),
             ToolStep(
                 "jellyfin_get_users",
                 params=("is_disabled", "is_hidden"),
@@ -7518,6 +7598,31 @@ CONTRACTS = (
         "jellyfin-manage-users",
         (
             ToolStep(
+                "jellyfin_find_user",
+                params=("name", "external_username"),
+                result=(
+                    "found",
+                    "user_id",
+                    "name",
+                    "disabled",
+                    "administrator",
+                    "libraries",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "EMAIL_LOOKUP_UNSUPPORTED",
+                        "the server holds no email address for a user",
+                    ),
+                    Refusal("AMBIGUOUS_USER", "several users match the lookup"),
+                ),
+            ),
+            ToolStep(
                 "jellyfin_get_current_user",
                 params=(),
                 result=("result",),
@@ -7725,6 +7830,138 @@ CONTRACTS = (
         ),
         description="Read, then change, the users tools of the Jellyfin server; reads first, destructive calls need confirmation.",
     ),
+    ToolUseContract(
+        "jellyfin-manage-sso",
+        (
+            ToolStep(
+                "jellyfin_get_sso_providers",
+                params=(),
+                result=(
+                    "endpoint",
+                    "enabled",
+                    "role_claim",
+                    "roles",
+                    "admin_roles",
+                    "canonical_links",
+                ),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_add_sso_provider_config",
+                params=("provider", "body"),
+                result=("result",),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_list_providers",
+                params=(),
+                result=("providers", "count"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_link_user",
+                params=("provider", "external_username", "user_id"),
+                result=("provider", "external_username", "user_id", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                    Refusal(
+                        "SSO_PROVIDER_UNKNOWN",
+                        "the server holds no provider with the given name",
+                    ),
+                    Refusal(
+                        "SSO_LINK_CONFLICT",
+                        "the external name is linked to another user",
+                    ),
+                    Refusal(
+                        "USER_UNKNOWN", "the server holds no user with the given id"
+                    ),
+                ),
+            ),
+            ToolStep(
+                "jellyfin_sso_unlink_user",
+                params=("provider", "external_username", "user_id"),
+                result=("provider", "external_username", "user_id", "changed"),
+                refusals=(
+                    Refusal(
+                        "ACCESS_DENIED", "the credential lacks access to the operation"
+                    ),
+                    Refusal(
+                        "INVALID_ARGUMENT", "the upstream system rejects the input"
+                    ),
+                    Refusal(
+                        "CONFIRMATION_REQUIRED",
+                        "the caller has not confirmed the destructive call",
+                    ),
+                    Refusal(
+                        "SSO_PLUGIN_ABSENT",
+                        "the single sign-on plugin is not installed",
+                    ),
+                    Refusal(
+                        "SSO_PROVIDER_UNKNOWN",
+                        "the server holds no provider with the given name",
+                    ),
+                    Refusal(
+                        "SSO_LINK_CONFLICT",
+                        "the external name is linked to another user",
+                    ),
+                    Refusal(
+                        "USER_UNKNOWN", "the server holds no user with the given id"
+                    ),
+                ),
+            ),
+        ),
+        description="Read, then change, the single sign-on links of the Jellyfin server; reads first, destructive calls need confirmation.",
+    ),
 )
 
 LINKS = (
@@ -7734,6 +7971,7 @@ LINKS = (
             "jellyfin_get_item",
             "jellyfin_get_items",
             "jellyfin_get_search_hints",
+            "jellyfin_match_songs",
         ),
         prompts=(
             "jellyfin-operator",
@@ -7769,6 +8007,7 @@ LINKS = (
             "jellyfin_add_item_to_playlist",
             "jellyfin_create_playlist",
             "jellyfin_get_playlist_items",
+            "jellyfin_reconcile_playlist",
         ),
         prompts=("jellyfin-operator", "jellyfin-playback-coordinator"),
         skills=("jellyfin-media-playback",),
@@ -7852,6 +8091,7 @@ LINKS = (
         "jellyfin-create-user",
         tools=(
             "jellyfin_create_user_by_name",
+            "jellyfin_ensure_user",
             "jellyfin_get_users",
             "jellyfin_update_user_policy",
         ),
@@ -8424,6 +8664,7 @@ LINKS = (
             "jellyfin_create_user_by_name",
             "jellyfin_delete_user",
             "jellyfin_delete_user_item_rating",
+            "jellyfin_find_user",
             "jellyfin_get_current_user",
             "jellyfin_get_item_user_data",
             "jellyfin_get_public_users",
@@ -8435,6 +8676,18 @@ LINKS = (
             "jellyfin_update_user_configuration",
             "jellyfin_update_user_item_rating",
             "jellyfin_update_user_policy",
+        ),
+        prompts=("jellyfin-operator", "jellyfin-server-administrator"),
+        skills=("jellyfin-server-administration",),
+    ),
+    SurfaceLink(
+        "jellyfin-manage-sso",
+        tools=(
+            "jellyfin_add_sso_provider_config",
+            "jellyfin_get_sso_providers",
+            "jellyfin_sso_link_user",
+            "jellyfin_sso_list_providers",
+            "jellyfin_sso_unlink_user",
         ),
         prompts=("jellyfin-operator", "jellyfin-server-administrator"),
         skills=("jellyfin-server-administration",),
@@ -8494,6 +8747,7 @@ ROLES = (
             "jellyfin-manage-server-config",
             "jellyfin-manage-server-logs",
             "jellyfin-manage-sessions-devices",
+            "jellyfin-manage-sso",
             "jellyfin-manage-users",
             "jellyfin-quick-connect-sign-in",
             "jellyfin-server-health-check",
@@ -8523,3 +8777,127 @@ ROLES = (
         ),
     ),
 )
+
+COMPOSITE_MARKER = "jellyfin_composite"
+"""The attribute :func:`composite` stamps on a client method that joins operations."""
+
+
+@dataclass(frozen=True)
+class Composite:
+    """One composite tool the connector serves, with the operations it calls.
+
+    A composite joins several operations of one Jellyfin server into a single
+    typed tool (CONN-JELLYFIN-MCP-R003.1); ``writes`` marks the composites
+    whose effect the SDK confirmation guards.
+    """
+
+    tool: str
+    calls: tuple[str, ...]
+    writes: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "calls", tuple(self.calls))
+
+
+COMPOSITES: tuple[Composite, ...] = (
+    Composite(
+        "jellyfin_ensure_user",
+        calls=(
+            "jellyfin_get_users",
+            "jellyfin_create_user_by_name",
+            "jellyfin_update_user_policy",
+            "jellyfin_get_virtual_folders",
+        ),
+        writes=True,
+    ),
+    Composite(
+        "jellyfin_find_user",
+        calls=("jellyfin_get_users", "jellyfin_get_sso_providers"),
+    ),
+    Composite(
+        "jellyfin_sso_list_providers",
+        calls=("jellyfin_get_sso_providers",),
+    ),
+    Composite(
+        "jellyfin_sso_link_user",
+        calls=(
+            "jellyfin_get_sso_providers",
+            "jellyfin_get_user_by_id",
+            "jellyfin_add_sso_provider_config",
+        ),
+        writes=True,
+    ),
+    Composite(
+        "jellyfin_sso_unlink_user",
+        calls=(
+            "jellyfin_get_sso_providers",
+            "jellyfin_get_user_by_id",
+            "jellyfin_add_sso_provider_config",
+        ),
+        writes=True,
+    ),
+    Composite(
+        "jellyfin_match_songs",
+        calls=("jellyfin_get_items",),
+    ),
+    Composite(
+        "jellyfin_reconcile_playlist",
+        calls=(
+            "jellyfin_create_playlist",
+            "jellyfin_add_item_to_playlist",
+            "jellyfin_get_playlist_items",
+            "jellyfin_move_item",
+            "jellyfin_remove_item_from_playlist",
+        ),
+        writes=True,
+    ),
+)
+"""Every composite tool the connector serves, declared with its operations."""
+
+
+def composite(method: Callable[..., Any]) -> Callable[..., Any]:
+    """Mark a client method as a composite tool that must appear in ``COMPOSITES``.
+
+    The mark is what :func:`validate_composites` looks for, so a client method
+    that joins operations without a declaration refuses the surface load.
+    """
+    setattr(method, COMPOSITE_MARKER, True)
+    return method
+
+
+def composite_tools(clients: Iterable[type]) -> tuple[str, ...]:
+    """The tool names the marked public methods of ``clients`` serve."""
+    tools: list[str] = []
+    for client in clients:
+        for name in dir(client):
+            if name.startswith("_"):
+                continue
+            attr = getattr(client, name, None)
+            if not callable(attr) or isinstance(attr, type):
+                continue
+            if not getattr(attr, COMPOSITE_MARKER, False):
+                continue
+            tool = name if name.startswith("jellyfin_") else f"jellyfin_{name}"
+            if tool not in tools:
+                tools.append(tool)
+    return tuple(tools)
+
+
+def validate_composites(
+    clients: Iterable[type], served: Iterable[str] | None = None
+) -> None:
+    """Refuse an undeclared composite tool (CONN-JELLYFIN-MCP-R003.1).
+
+    Every marked client method whose tool the server serves must be declared
+    in ``COMPOSITES``; when ``served`` names the served tools, only those count.
+    """
+    declared = {entry.tool for entry in COMPOSITES}
+    known = None if served is None else set(served)
+    for tool in composite_tools(clients):
+        if known is not None and tool not in known:
+            continue
+        if tool not in declared:
+            raise RefusalError(
+                "COMPOSITE_UNDECLARED",
+                f"the composite tool {tool} is not declared in COMPOSITES",
+            )

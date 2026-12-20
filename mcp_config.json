@@ -11,6 +11,7 @@
         "ENABLE_DELEGATION": "False",
         "JELLYFIN_API_KEY": "your_jellyfin_api_key_here",
         "JELLYFIN_AUDIENCE": "https://jellyfin.example.com",
+        "JELLYFIN_DEFAULT_LIBRARIES": "Music,Movies",
         "JELLYFIN_PASSWORD": "your_jellyfin_password_here",
         "JELLYFIN_URL": "http://localhost:8096",
         "JELLYFIN_USERNAME": "admin",

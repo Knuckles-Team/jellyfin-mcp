@@ -13,6 +13,7 @@ from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
 local = threading.local()
+from jellyfin_mcp.api.api_client_sso import SsoClient
 from jellyfin_mcp.api_client import Api
 
 logger = get_logger(name="JellyfinAuth")
@@ -118,3 +119,18 @@ def get_client(
     raise ValueError(
         "No auth method: Provide JELLYFIN_API_KEY, enable delegation, or set JELLYFIN_USERNAME/PASSWORD"
     )
+
+
+def get_sso_client(
+    base_url=None,
+    token=None,
+    username=None,
+    password=None,
+    tls_profile: ResolvedTLSProfile | None = None,
+) -> SsoClient:
+    """The single sign-on client over one stock client's session.
+
+    CONN-JELLYFIN-MCP-R010: the SSO plugin answers on its own routes; the
+    client rides the stock client's session so both share one credential.
+    """
+    return SsoClient(get_client(base_url, token, username, password, tls_profile))
